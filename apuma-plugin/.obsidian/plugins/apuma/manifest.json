@@ -1,0 +1,9 @@
+{
+	"id": "apuma",
+	"name": "APUMA Quran Reader",
+	"version": "1.1.0",
+	"minAppVersion": "0.15.0",
+	"description": "A proper Quran reader for Obsidian with moshaf and translation modes, built with Svelte.",
+	"author": "APUMA",
+	"isDesktopOnly": false
+}
