@@ -1,0 +1,8 @@
+{
+  "externalDataPath": "/home/abulayth/coding/APUMA/project_quran/quran-api",
+  "primaryEdition": "ara-quranuthmanihaf",
+  "secondaryEdition": "eng-mustafakhattaba",
+  "insertFormat": "quote",
+  "readerMode": "qcf",
+  "hadithDataPath": ""
+}

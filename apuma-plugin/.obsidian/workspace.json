@@ -4,20 +4,41 @@
     "type": "split",
     "children": [
       {
-        "id": "070ba26c6bb2a5d6",
+        "id": "61bb2423951b43ad",
         "type": "tabs",
         "children": [
           {
-            "id": "b40235dbc610fea2",
+            "id": "73c9cfcc96e50c27",
             "type": "leaf",
             "state": {
-              "type": "apuma-quran-reader",
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
+            }
+          },
+          {
+            "id": "14dd7bbde8a3e816",
+            "type": "leaf",
+            "state": {
+              "type": "obsideen-hadith-search",
+              "state": {},
+              "icon": "book",
+              "title": "Obsideen Hadith Library"
+            }
+          },
+          {
+            "id": "b4d7e56d926f613b",
+            "type": "leaf",
+            "state": {
+              "type": "obsideen-quran-reader",
               "state": {},
               "icon": "book-open",
-              "title": "APUMA Quran Reader"
+              "title": "Obsideen Quran Reader"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -171,13 +192,12 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200,
-    "collapsed": true
+    "width": 200
   },
   "left-ribbon": {
     "hiddenItems": {
-      "apuma:Open APUMA Hadith Search": false,
-      "apuma:Open APUMA Quran Reader": false,
+      "obsideen:Open Obsideen Quran Reader": false,
+      "obsideen:Open Obsideen Hadith Library": false,
       "switcher:Open quick switcher": false,
       "graph:Open graph view": false,
       "canvas:Create new canvas": false,
@@ -187,7 +207,7 @@
       "bases:Create new base": false
     }
   },
-  "active": "b40235dbc610fea2",
+  "active": "14dd7bbde8a3e816",
   "lastOpenFiles": [
     "Untitled.md",
     "Welcome.md",

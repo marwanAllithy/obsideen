@@ -1,0 +1,778 @@
+:root {
+	--obsideen-font-arabic: "Uthmanic Hafs", "Noto Naskh Arabic", "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+	--obsideen-font-moshaf: "Al Mushaf", "Uthmanic Hafs", "Noto Naskh Arabic", "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+	--obsideen-font-size-arabic: 1.7rem;
+	--obsideen-font-size-moshaf: clamp(2rem, 4.5vh, 4.5rem);
+	--obsideen-line-height-arabic: clamp(2rem, 5vh, 4rem);
+	--obsideen-line-height-moshaf: clamp(2.4rem, 6vh, 5rem);
+	/* QCF V2 values derived from quran.com's code_v2 scale-3 settings.
+	   font-size/line-height use min(vh, vw) so the glyphs still fit when the
+	   Obsidian pane is narrower than the Mushaf page width. */
+	--obsideen-font-size-qcf: clamp(1.2rem, min(3.2vh, 5.3vw), 2.4rem);
+	--obsideen-line-height-qcf: clamp(1.6rem, min(6.1vh, 10.1vw), 3.8rem);
+	--obsideen-qcf-line-width: min(56vh, 100%);
+}
+
+/* Container */
+.obsideen-reader {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	background: var(--background-primary);
+	color: var(--text-normal);
+}
+
+/* Toolbar */
+.obsideen-toolbar {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	flex-shrink: 0;
+	flex-wrap: wrap;
+}
+
+.obsideen-toolbar select,
+.obsideen-toolbar input,
+.obsideen-toolbar button {
+	padding: 0.4rem 0.7rem;
+	border-radius: var(--radius-s);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: var(--font-ui-small);
+}
+
+.obsideen-surah-select {
+	min-width: 220px;
+	max-width: 320px;
+}
+
+.obsideen-jump-input {
+	width: 70px;
+}
+
+.obsideen-nav-btn,
+.obsideen-action-btn {
+	cursor: pointer;
+	font-weight: 500;
+}
+
+.obsideen-nav-btn:hover,
+.obsideen-action-btn:hover {
+	background: var(--background-modifier-hover);
+}
+
+.obsideen-action-btn.mod-cta {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: var(--interactive-accent);
+}
+
+.obsideen-action-btn.mod-cta:hover {
+	background: var(--interactive-accent-hover);
+}
+
+/* Header */
+.obsideen-header {
+	text-align: center;
+	padding: 1.5rem 1rem 0.5rem;
+	flex-shrink: 0;
+}
+
+.obsideen-header-arabic {
+	font-family: var(--obsideen-font-arabic);
+	font-size: clamp(1.6rem, 2.5vw + 0.8rem, 2.2rem);
+	margin-bottom: 0.25rem;
+	color: var(--text-normal);
+}
+
+.obsideen-header-english {
+	font-size: var(--font-ui-large);
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.obsideen-header-meta {
+	display: flex;
+	justify-content: center;
+	gap: 1rem;
+	margin-top: 0.5rem;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.obsideen-bismillah {
+	text-align: center;
+	padding: clamp(0.75rem, 2vw, 1rem) clamp(0.5rem, 2vw, 1rem) 0.5rem;
+	font-family: var(--obsideen-font-arabic);
+	font-size: clamp(1.5rem, 2vw + 0.8rem, 1.95rem);
+	color: var(--text-normal);
+	flex-shrink: 0;
+}
+
+/* Controls */
+.obsideen-controls {
+	display: flex;
+	gap: 1rem;
+	align-items: flex-end;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	flex-shrink: 0;
+	flex-wrap: wrap;
+}
+
+.obsideen-control-group {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.obsideen-control-group label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.obsideen-control-group select {
+	min-width: 180px;
+	padding: 0.35rem 0.5rem;
+	border-radius: var(--radius-s);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: var(--font-ui-small);
+}
+
+.obsideen-control-actions {
+	display: flex;
+	gap: 0.5rem;
+	margin-left: auto;
+	flex-wrap: wrap;
+}
+
+.obsideen-selection-bar {
+	display: flex;
+	align-items: center;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+/* Verses container */
+.obsideen-verses {
+	flex: 1;
+	overflow-y: auto;
+	padding: 1rem;
+	scroll-behavior: smooth;
+}
+
+.obsideen-empty,
+.obsideen-loading {
+	color: var(--text-muted);
+	text-align: center;
+	margin-top: 3rem;
+	font-size: var(--font-ui-large);
+}
+
+/* Translation mode verse */
+.obsideen-verse {
+	position: relative;
+	display: flex;
+	gap: 1rem;
+	padding: 1rem;
+	margin-bottom: 0.75rem;
+	border-radius: var(--radius-m);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.obsideen-verse:hover {
+	background: var(--background-secondary);
+}
+
+.obsideen-verse.selected {
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-accent);
+}
+
+.obsideen-verse.obsideen-highlight {
+	animation: obsideen-pulse 1.5s ease;
+}
+
+@keyframes obsideen-pulse {
+	0% { background: var(--background-modifier-accent); }
+	100% { background: var(--background-primary); }
+}
+
+.obsideen-verse-badge {
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.35rem;
+	width: 2.5rem;
+}
+
+.obsideen-verse-badge.clickable,
+.obsideen-verse-body.clickable {
+	cursor: pointer;
+}
+
+.obsideen-verse-number {
+	width: 2rem;
+	height: 2rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: var(--background-secondary);
+	font-size: var(--font-ui-small);
+	font-weight: 600;
+	user-select: none;
+}
+
+.obsideen-verse.selected .obsideen-verse-number {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.obsideen-sajda-marker {
+	font-size: 0.6rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--text-accent);
+	border: 1px solid var(--text-accent);
+	border-radius: var(--radius-s);
+	padding: 0.1rem 0.3rem;
+}
+
+.obsideen-verse-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.obsideen-verse-primary {
+	direction: rtl;
+	text-align: right;
+	font-family: var(--obsideen-font-arabic);
+	font-size: var(--obsideen-font-size-arabic);
+	line-height: var(--obsideen-line-height-arabic);
+	color: var(--text-normal);
+}
+
+.obsideen-verse-primary p {
+	margin: 0;
+}
+
+.obsideen-verse-secondary {
+	font-size: var(--font-text-size);
+	line-height: 1.7;
+	color: var(--text-muted);
+	border-top: 1px dashed var(--background-modifier-border);
+	padding-top: 0.5rem;
+}
+
+.obsideen-verse-secondary p {
+	margin: 0;
+}
+
+/* Moshaf mode */
+.obsideen-moshaf .obsideen-verses {
+	padding: clamp(0.5rem, 1.5vh, 1rem);
+}
+
+.obsideen-moshaf-page {
+	width: 100%;
+	max-width: min(100%, 80vh);
+	margin: 0 auto;
+}
+
+.obsideen-moshaf-sheet {
+	margin-bottom: clamp(1.5rem, 3vh, 2.5rem);
+	padding: clamp(1.5rem, 4vh, 4rem) clamp(1rem, 4vh, 3rem);
+	border-radius: var(--radius-l);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+	text-align: center;
+	min-height: 70vh;
+}
+
+.obsideen-moshaf-lines {
+	line-height: var(--obsideen-line-height-moshaf);
+	font-family: var(--obsideen-font-moshaf);
+	font-size: var(--obsideen-font-size-moshaf);
+	-webkit-font-feature-settings: "calt" 1, "liga" 1;
+	font-feature-settings: "calt" 1, "liga" 1;
+}
+
+.obsideen-moshaf-page-flow,
+.obsideen-moshaf-fallback-flow {
+	text-align: justify;
+	text-align-last: justify;
+	text-justify: inter-word;
+	white-space: normal;
+	word-break: keep-all;
+	direction: rtl;
+	hyphens: none;
+	font-family: var(--obsideen-font-moshaf);
+	font-size: var(--obsideen-font-size-moshaf);
+	line-height: var(--obsideen-line-height-moshaf);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+}
+
+.obsideen-moshaf-verse-flow {
+	display: inline;
+	cursor: pointer;
+	transition: background 0.15s ease;
+	white-space: normal;
+	word-break: keep-all;
+}
+
+.obsideen-moshaf-verse-flow:hover,
+.obsideen-moshaf-verse-flow.selected {
+	background: var(--background-modifier-accent);
+}
+
+.obsideen-moshaf-verse-flow.obsideen-highlight {
+	animation: obsideen-pulse 1.5s ease;
+}
+
+.obsideen-moshaf-verse-flow.partial {
+	display: block;
+	text-align: center;
+	text-align-last: center;
+	word-spacing: normal;
+}
+
+.obsideen-moshaf-line {
+	display: block;
+	text-align: justify;
+	text-align-last: justify;
+	text-justify: inter-word;
+	white-space: normal;
+	word-break: keep-all;
+	margin-bottom: 0.15em;
+	direction: rtl;
+	font-size: var(--obsideen-font-size-moshaf);
+	line-height: var(--obsideen-line-height-moshaf);
+}
+
+.obsideen-moshaf-word {
+	display: inline;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.obsideen-moshaf-word:hover,
+.obsideen-moshaf-word.selected {
+	background: var(--background-modifier-accent);
+}
+
+.obsideen-moshaf-word.obsideen-highlight {
+	animation: obsideen-pulse 1.5s ease;
+}
+
+.obsideen-moshaf-end {
+	display: inline;
+	position: relative;
+	white-space: nowrap;
+	vertical-align: baseline;
+	margin-inline-start: 0.05em;
+	margin-inline-end: 0.15em;
+	cursor: pointer;
+}
+
+.obsideen-moshaf-marker {
+	display: inline-block;
+	width: 1.15em;
+	height: 1.15em;
+	line-height: 1.1em;
+	text-align: center;
+	vertical-align: 0.08em;
+	border: 1.5px solid var(--text-muted);
+	border-radius: 50%;
+	font-size: 0.95em;
+	margin: 0 0.05em;
+}
+
+.obsideen-moshaf-number {
+	display: inline;
+	font-size: 0.78em;
+	font-family: var(--obsideen-font-moshaf);
+	font-weight: 700;
+	color: var(--text-accent);
+	vertical-align: baseline;
+}
+
+.obsideen-moshaf-page-number {
+	text-align: center;
+	margin-top: clamp(1rem, 2vh, 1.5rem);
+	font-size: clamp(1.2rem, 2.5vh, 2rem);
+	font-weight: 600;
+	color: var(--text-normal);
+	direction: ltr;
+}
+
+/* Fallback flowing moshaf verse view */
+.obsideen-moshaf-verse {
+	display: inline;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.obsideen-moshaf-verse:hover {
+	background: var(--background-modifier-hover);
+}
+
+.obsideen-moshaf-verse.selected {
+	background: var(--background-modifier-accent);
+}
+
+.obsideen-moshaf-text {
+	direction: rtl;
+	font-family: var(--obsideen-font-arabic);
+}
+
+.obsideen-moshaf-sajda {
+	position: absolute;
+	inset-inline-start: 50%;
+	bottom: -0.55em;
+	transform: translateX(-50%);
+	font-size: 0.55em;
+	color: var(--text-accent);
+	line-height: 1;
+	white-space: nowrap;
+}
+
+/* Hide translation controls in moshaf mode */
+.obsideen-moshaf .obsideen-controls {
+	display: none;
+}
+
+/* Hadith search */
+.obsideen-hadith-search {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	background: var(--background-primary);
+	color: var(--text-normal);
+}
+
+.obsideen-hadith-toolbar {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	flex-shrink: 0;
+	flex-wrap: wrap;
+}
+
+.obsideen-hadith-toolbar input,
+.obsideen-hadith-toolbar select,
+.obsideen-hadith-toolbar button {
+	padding: 0.4rem 0.7rem;
+	border-radius: var(--radius-s);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: var(--font-ui-small);
+}
+
+.obsideen-hadith-query {
+	flex: 1;
+	min-width: 180px;
+}
+
+.obsideen-hadith-language {
+	min-width: 160px;
+}
+
+.obsideen-hadith-library {
+	padding: 1rem;
+}
+
+.obsideen-hadith-book-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 1rem;
+}
+
+.obsideen-hadith-book-card {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.35rem;
+	padding: 1rem;
+	border-radius: var(--radius-m);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	cursor: pointer;
+	text-align: left;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.obsideen-hadith-book-card:hover {
+	background: var(--background-secondary);
+	border-color: var(--interactive-accent);
+}
+
+.obsideen-hadith-book-card-title {
+	font-weight: 600;
+	font-size: var(--font-ui-small);
+}
+
+.obsideen-hadith-book-card-arabic {
+	direction: rtl;
+	font-family: var(--obsideen-font-arabic);
+	font-size: 1.1rem;
+	color: var(--text-normal);
+}
+
+.obsideen-hadith-book-card-meta {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.obsideen-hadith-book-card-count {
+	margin-top: auto;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-accent);
+}
+
+.obsideen-hadith-book {
+	padding: 1rem;
+}
+
+.obsideen-hadith-book-header {
+	margin-bottom: 1rem;
+}
+
+.obsideen-hadith-book-header .obsideen-nav-btn {
+	margin-bottom: 0.5rem;
+}
+
+.obsideen-hadith-book-title {
+	font-weight: 700;
+	font-size: var(--font-ui-large);
+	color: var(--text-normal);
+}
+
+.obsideen-hadith-book-subtitle {
+	direction: rtl;
+	font-family: var(--obsideen-font-arabic);
+	font-size: 1.3rem;
+	color: var(--text-normal);
+	margin-top: 0.25rem;
+}
+
+.obsideen-hadith-book-filters {
+	display: flex;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	margin-bottom: 1rem;
+}
+
+.obsideen-hadith-book-filters input,
+.obsideen-hadith-book-filters select {
+	padding: 0.4rem 0.7rem;
+	border-radius: var(--radius-s);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: var(--font-ui-small);
+}
+
+.obsideen-hadith-chapter-select {
+	min-width: 220px;
+}
+
+.obsideen-hadith-book-results {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.obsideen-hadith-status {
+	padding: 0.5rem 1rem;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	flex-shrink: 0;
+}
+
+.obsideen-hadith-error {
+	padding: 0.75rem 1rem;
+	font-size: var(--font-ui-small);
+	color: var(--text-error);
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	flex-shrink: 0;
+	white-space: pre-wrap;
+}
+
+.obsideen-hadith-path {
+	margin-top: 0.35rem;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	font-family: var(--font-monospace);
+}
+
+.obsideen-hadith-results {
+	flex: 1;
+	overflow-y: auto;
+	padding: 1rem;
+}
+
+.obsideen-hadith-result {
+	padding: 1rem;
+	margin-bottom: 0.75rem;
+	border-radius: var(--radius-m);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+}
+
+.obsideen-hadith-header {
+	margin-bottom: 0.75rem;
+}
+
+.obsideen-hadith-title {
+	font-weight: 600;
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+}
+
+.obsideen-hadith-ref {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.obsideen-hadith-narrator {
+	font-style: italic;
+	color: var(--text-muted);
+	margin-bottom: 0.75rem;
+	font-size: var(--font-ui-small);
+}
+
+.obsideen-hadith-arabic {
+	direction: rtl;
+	text-align: right;
+	font-family: var(--obsideen-font-arabic);
+	font-size: 1.4rem;
+	line-height: var(--obsideen-line-height-arabic);
+	color: var(--text-normal);
+	margin-bottom: 0.75rem;
+	white-space: pre-wrap;
+}
+
+.obsideen-hadith-english {
+	font-size: var(--font-text-size);
+	line-height: 1.7;
+	color: var(--text-muted);
+	border-top: 1px dashed var(--background-modifier-border);
+	padding-top: 0.75rem;
+	white-space: pre-wrap;
+}
+
+.obsideen-hadith-actions {
+	display: flex;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+/* QCF / Quran.com-style word-level Mushaf layout */
+.obsideen-qcf-page {
+	width: 100%;
+	max-width: min(100%, 64vh);
+	margin: 0 auto;
+}
+
+.obsideen-qcf-sheet {
+	margin-bottom: clamp(1.5rem, 3vh, 2.5rem);
+	padding: clamp(1.5rem, 4vh, 4rem) clamp(1rem, 4vh, 3rem);
+	border-radius: var(--radius-l);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+	text-align: center;
+	min-height: 70vh;
+}
+
+.obsideen-qcf-lines {
+	direction: rtl;
+	display: flex;
+	flex-direction: column;
+	gap: clamp(0.2rem, 0.8vh, 0.6rem);
+}
+
+.obsideen-qcf-line {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	width: min(var(--obsideen-qcf-line-width), 100%);
+	margin: 0 auto;
+	min-height: var(--obsideen-line-height-qcf);
+	font-family: var(--obsideen-font-moshaf);
+	font-size: var(--obsideen-font-size-qcf);
+	line-height: var(--obsideen-line-height-qcf);
+	white-space: nowrap;
+}
+
+.obsideen-qcf-line.partial {
+	justify-content: center;
+}
+
+.obsideen-qcf-word {
+	white-space: nowrap;
+	display: inline-block;
+}
+
+.obsideen-qcf-word.marker {
+	font-family: var(--obsideen-font-moshaf);
+}
+
+.obsideen-qcf-page-number {
+	text-align: center;
+	margin-top: clamp(1rem, 2vh, 1.5rem);
+	font-size: clamp(1.2rem, 2.5vh, 2rem);
+	font-weight: 600;
+	color: var(--text-normal);
+	direction: ltr;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+	.obsideen-moshaf-page {
+		border-radius: var(--radius-m);
+		line-height: 2.2;
+	}
+
+	.obsideen-control-actions {
+		margin-left: 0;
+		width: 100%;
+	}
+
+	.obsideen-hadith-toolbar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.obsideen-hadith-query,
+	.obsideen-hadith-language {
+		width: 100%;
+	}
+}

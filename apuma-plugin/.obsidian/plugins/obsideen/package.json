@@ -1,0 +1,29 @@
+{
+  "name": "obsideen-quran-reader",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "A proper Quran reader for Obsidian with moshaf and translation modes.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs production",
+    "build": "node esbuild.config.mjs production"
+  },
+  "keywords": [
+    "obsidian",
+    "plugin",
+    "quran"
+  ],
+  "author": "Obsideen",
+  "license": "MIT",
+  "devDependencies": {
+    "@tsconfig/svelte": "^5.0.4",
+    "builtin-modules": "^5.4.0",
+    "esbuild": "^0.21.0",
+    "esbuild-svelte": "^0.8.1",
+    "obsidian": "latest",
+    "svelte": "^4.2.0",
+    "svelte-preprocess": "^6.0.0",
+    "tslib": "^2.8.1",
+    "typescript": "^5.4.0"
+  }
+}
