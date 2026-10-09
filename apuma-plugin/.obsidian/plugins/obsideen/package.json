@@ -5,7 +5,7 @@
   "description": "A proper Quran reader for Obsidian with moshaf and translation modes.",
   "main": "main.js",
   "scripts": {
-    "dev": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
     "build": "node esbuild.config.mjs production"
   },
   "keywords": [
