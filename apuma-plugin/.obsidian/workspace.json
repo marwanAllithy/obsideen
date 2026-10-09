@@ -196,15 +196,15 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "obsideen:Open Obsideen Quran Reader": false,
-      "obsideen:Open Obsideen Hadith Library": false,
       "switcher:Open quick switcher": false,
       "graph:Open graph view": false,
       "canvas:Create new canvas": false,
       "daily-notes:Open today's daily note": false,
       "templates:Insert template": false,
       "command-palette:Open command palette": false,
-      "bases:Create new base": false
+      "bases:Create new base": false,
+      "obsideen:Open Obsideen Quran Reader": false,
+      "obsideen:Open Obsideen Hadith Library": false
     }
   },
   "active": "14dd7bbde8a3e816",

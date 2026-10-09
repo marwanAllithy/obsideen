@@ -294,6 +294,9 @@ function onMount(fn) {
 function afterUpdate(fn) {
   get_current_component().$$.after_update.push(fn);
 }
+function onDestroy(fn) {
+  get_current_component().$$.on_destroy.push(fn);
+}
 
 // node_modules/svelte/src/runtime/internal/scheduler.js
 var dirty_components = [];
@@ -307,6 +310,10 @@ function schedule_update() {
     update_scheduled = true;
     resolved_promise.then(flush);
   }
+}
+function tick() {
+  schedule_update();
+  return resolved_promise;
 }
 function add_render_callback(fn) {
   render_callbacks.push(fn);
@@ -557,7 +564,7 @@ function make_dirty(component, i) {
   }
   component.$$.dirty[i / 31 | 0] |= 1 << i % 31;
 }
-function init(component, options, instance16, create_fragment16, not_equal, props, append_styles = null, dirty = [-1]) {
+function init(component, options, instance17, create_fragment17, not_equal, props, append_styles = null, dirty = [-1]) {
   const parent_component = current_component;
   set_current_component(component);
   const $$ = component.$$ = {
@@ -583,7 +590,7 @@ function init(component, options, instance16, create_fragment16, not_equal, prop
   };
   append_styles && append_styles($$.root);
   let ready = false;
-  $$.ctx = instance16 ? instance16(component, options.props || {}, (i, ret, ...rest) => {
+  $$.ctx = instance17 ? instance17(component, options.props || {}, (i, ret, ...rest) => {
     const value = rest.length ? rest[0] : ret;
     if ($$.ctx && not_equal($$.ctx[i], $$.ctx[i] = value)) {
       if (!$$.skip_bound && $$.bound[i]) $$.bound[i](value);
@@ -594,7 +601,7 @@ function init(component, options, instance16, create_fragment16, not_equal, prop
   $$.update();
   ready = true;
   run_all($$.before_update);
-  $$.fragment = create_fragment16 ? create_fragment16($$.ctx) : false;
+  $$.fragment = create_fragment17 ? create_fragment17($$.ctx) : false;
   if (options.target) {
     if (options.hydrate) {
       start_hydrating();
@@ -2876,49 +2883,136 @@ var MoshafPageFlow = class extends SvelteComponent {
 };
 var MoshafPageFlow_default = MoshafPageFlow;
 
+// src/shared/components/LazySentinel.svelte
+function create_fragment7(ctx) {
+  let div;
+  return {
+    c() {
+      div = element("div");
+      div.innerHTML = `<span class="obsideen-lazy-hint">Loading more\u2026</span>`;
+      attr(div, "class", "obsideen-lazy-sentinel");
+    },
+    m(target, anchor) {
+      insert(target, div, anchor);
+      ctx[6](div);
+    },
+    p: noop,
+    i: noop,
+    o: noop,
+    d(detaching) {
+      if (detaching) {
+        detach(div);
+      }
+      ctx[6](null);
+    }
+  };
+}
+function instance7($$self, $$props, $$invalidate) {
+  let { onVisible } = $$props;
+  let { disabled = false } = $$props;
+  let { root = null } = $$props;
+  let { rootMargin = "200px" } = $$props;
+  let el;
+  let observer = null;
+  let isIntersecting = false;
+  onMount(() => {
+    if (!el) return;
+    observer = new IntersectionObserver(
+      (entries) => {
+        $$invalidate(5, isIntersecting = entries[0].isIntersecting);
+      },
+      { root, rootMargin, threshold: 0 }
+    );
+    observer.observe(el);
+  });
+  onDestroy(() => {
+    observer === null || observer === void 0 ? void 0 : observer.disconnect();
+  });
+  function div_binding($$value) {
+    binding_callbacks[$$value ? "unshift" : "push"](() => {
+      el = $$value;
+      $$invalidate(0, el);
+    });
+  }
+  $$self.$$set = ($$props2) => {
+    if ("onVisible" in $$props2) $$invalidate(1, onVisible = $$props2.onVisible);
+    if ("disabled" in $$props2) $$invalidate(2, disabled = $$props2.disabled);
+    if ("root" in $$props2) $$invalidate(3, root = $$props2.root);
+    if ("rootMargin" in $$props2) $$invalidate(4, rootMargin = $$props2.rootMargin);
+  };
+  $$self.$$.update = () => {
+    if ($$self.$$.dirty & /*disabled, isIntersecting, onVisible*/
+    38) {
+      $: if (!disabled && isIntersecting) {
+        onVisible();
+      }
+    }
+  };
+  return [el, onVisible, disabled, root, rootMargin, isIntersecting, div_binding];
+}
+var LazySentinel = class extends SvelteComponent {
+  constructor(options) {
+    super();
+    init(this, options, instance7, create_fragment7, safe_not_equal, {
+      onVisible: 1,
+      disabled: 2,
+      root: 3,
+      rootMargin: 4
+    });
+  }
+};
+var LazySentinel_default = LazySentinel;
+
 // src/quran/components/MoshafMode.svelte
 function get_each_context4(ctx, list, i) {
   const child_ctx = ctx.slice();
-  child_ctx[9] = list[i];
+  child_ctx[16] = list[i];
   return child_ctx;
 }
 function get_each_context_1(ctx, list, i) {
   const child_ctx = ctx.slice();
-  child_ctx[12] = list[i];
+  child_ctx[19] = list[i];
   const constants_0 = (
     /*verseTexts*/
     child_ctx[1].get(
       /*verse*/
-      child_ctx[12].verse
+      child_ctx[19].verse
     )
   );
-  child_ctx[13] = constants_0;
+  child_ctx[20] = constants_0;
   return child_ctx;
 }
 function create_if_block5(ctx) {
   let each_blocks = [];
   let each_1_lookup = /* @__PURE__ */ new Map();
-  let each_1_anchor;
+  let t;
+  let if_block_anchor;
   let current;
   let each_value = ensure_array_like(
-    /*pages*/
-    ctx[6]
+    /*visiblePages*/
+    ctx[8]
   );
   const get_key = (ctx2) => (
     /*page*/
-    ctx2[9].pageNumber
+    ctx2[16].pageNumber
   );
   for (let i = 0; i < each_value.length; i += 1) {
     let child_ctx = get_each_context4(ctx, each_value, i);
     let key = get_key(child_ctx);
     each_1_lookup.set(key, each_blocks[i] = create_each_block4(key, child_ctx));
   }
+  let if_block = (
+    /*hasMorePages*/
+    ctx[7] && create_if_block_14(ctx)
+  );
   return {
     c() {
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].c();
       }
-      each_1_anchor = empty();
+      t = space();
+      if (if_block) if_block.c();
+      if_block_anchor = empty();
     },
     m(target, anchor) {
       for (let i = 0; i < each_blocks.length; i += 1) {
@@ -2926,18 +3020,43 @@ function create_if_block5(ctx) {
           each_blocks[i].m(target, anchor);
         }
       }
-      insert(target, each_1_anchor, anchor);
+      insert(target, t, anchor);
+      if (if_block) if_block.m(target, anchor);
+      insert(target, if_block_anchor, anchor);
       current = true;
     },
     p(ctx2, dirty) {
-      if (dirty & /*pages, chapter, selectedVerses, onToggleVerse, verseTexts, primaryMeta, primaryEdition*/
-      127) {
+      if (dirty & /*visiblePages, chapter, selectedVerses, onToggleVerse, verseTexts, primaryMeta, primaryEdition*/
+      319) {
         each_value = ensure_array_like(
-          /*pages*/
-          ctx2[6]
+          /*visiblePages*/
+          ctx2[8]
         );
         group_outros();
-        each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value, each_1_lookup, each_1_anchor.parentNode, outro_and_destroy_block, create_each_block4, each_1_anchor, get_each_context4);
+        each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value, each_1_lookup, t.parentNode, outro_and_destroy_block, create_each_block4, t, get_each_context4);
+        check_outros();
+      }
+      if (
+        /*hasMorePages*/
+        ctx2[7]
+      ) {
+        if (if_block) {
+          if_block.p(ctx2, dirty);
+          if (dirty & /*hasMorePages*/
+          128) {
+            transition_in(if_block, 1);
+          }
+        } else {
+          if_block = create_if_block_14(ctx2);
+          if_block.c();
+          transition_in(if_block, 1);
+          if_block.m(if_block_anchor.parentNode, if_block_anchor);
+        }
+      } else if (if_block) {
+        group_outros();
+        transition_out(if_block, 1, 1, () => {
+          if_block = null;
+        });
         check_outros();
       }
     },
@@ -2946,36 +3065,40 @@ function create_if_block5(ctx) {
       for (let i = 0; i < each_value.length; i += 1) {
         transition_in(each_blocks[i]);
       }
+      transition_in(if_block);
       current = true;
     },
     o(local) {
       for (let i = 0; i < each_blocks.length; i += 1) {
         transition_out(each_blocks[i]);
       }
+      transition_out(if_block);
       current = false;
     },
     d(detaching) {
       if (detaching) {
-        detach(each_1_anchor);
+        detach(t);
+        detach(if_block_anchor);
       }
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].d(detaching);
       }
+      if (if_block) if_block.d(detaching);
     }
   };
 }
-function create_if_block_22(ctx) {
+function create_if_block_3(ctx) {
   let div;
   let each_blocks = [];
   let each_1_lookup = /* @__PURE__ */ new Map();
   let current;
   let each_value_1 = ensure_array_like(
     /*page*/
-    ctx[9].verses
+    ctx[16].verses
   );
   const get_key = (ctx2) => (
     /*verse*/
-    ctx2[12].verse
+    ctx2[19].verse
   );
   for (let i = 0; i < each_value_1.length; i += 1) {
     let child_ctx = get_each_context_1(ctx, each_value_1, i);
@@ -3000,11 +3123,11 @@ function create_if_block_22(ctx) {
       current = true;
     },
     p(ctx2, dirty) {
-      if (dirty & /*pages, verseTexts, primaryMeta, primaryEdition, selectedVerses, onToggleVerse*/
-      126) {
+      if (dirty & /*visiblePages, verseTexts, primaryMeta, primaryEdition, selectedVerses, onToggleVerse*/
+      318) {
         each_value_1 = ensure_array_like(
           /*page*/
-          ctx2[9].verses
+          ctx2[16].verses
         );
         group_outros();
         each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value_1, each_1_lookup, div, outro_and_destroy_block, create_each_block_1, null, get_each_context_1);
@@ -3034,14 +3157,14 @@ function create_if_block_22(ctx) {
     }
   };
 }
-function create_if_block_14(ctx) {
+function create_if_block_22(ctx) {
   let moshafpageflow;
   let current;
   moshafpageflow = new MoshafPageFlow_default({
     props: {
       lines: (
         /*page*/
-        ctx[9].lines
+        ctx[16].lines
       ),
       chapter: (
         /*chapter*/
@@ -3067,9 +3190,9 @@ function create_if_block_14(ctx) {
     },
     p(ctx2, dirty) {
       const moshafpageflow_changes = {};
-      if (dirty & /*pages*/
-      64) moshafpageflow_changes.lines = /*page*/
-      ctx2[9].lines;
+      if (dirty & /*visiblePages*/
+      256) moshafpageflow_changes.lines = /*page*/
+      ctx2[16].lines;
       if (dirty & /*chapter*/
       1) moshafpageflow_changes.chapter = /*chapter*/
       ctx2[0];
@@ -3095,18 +3218,18 @@ function create_if_block_14(ctx) {
     }
   };
 }
-function create_if_block_3(ctx) {
+function create_if_block_4(ctx) {
   let moshafverse;
   let current;
   moshafverse = new MoshafVerse_default({
     props: {
       verse: (
         /*verse*/
-        ctx[12]
+        ctx[19]
       ),
       texts: (
         /*texts*/
-        ctx[13]
+        ctx[20]
       ),
       primaryMeta: (
         /*primaryMeta*/
@@ -3120,7 +3243,7 @@ function create_if_block_3(ctx) {
         /*selectedVerses*/
         ctx[4].has(
           /*verse*/
-          ctx[12].verse
+          ctx[19].verse
         )
       ),
       onToggle: (
@@ -3139,23 +3262,23 @@ function create_if_block_3(ctx) {
     },
     p(ctx2, dirty) {
       const moshafverse_changes = {};
-      if (dirty & /*pages*/
-      64) moshafverse_changes.verse = /*verse*/
-      ctx2[12];
-      if (dirty & /*verseTexts, pages*/
-      66) moshafverse_changes.texts = /*texts*/
-      ctx2[13];
+      if (dirty & /*visiblePages*/
+      256) moshafverse_changes.verse = /*verse*/
+      ctx2[19];
+      if (dirty & /*verseTexts, visiblePages*/
+      258) moshafverse_changes.texts = /*texts*/
+      ctx2[20];
       if (dirty & /*primaryMeta*/
       4) moshafverse_changes.primaryMeta = /*primaryMeta*/
       ctx2[2];
       if (dirty & /*primaryEdition*/
       8) moshafverse_changes.primaryEdition = /*primaryEdition*/
       ctx2[3];
-      if (dirty & /*selectedVerses, pages*/
-      80) moshafverse_changes.selected = /*selectedVerses*/
+      if (dirty & /*selectedVerses, visiblePages*/
+      272) moshafverse_changes.selected = /*selectedVerses*/
       ctx2[4].has(
         /*verse*/
-        ctx2[12].verse
+        ctx2[19].verse
       );
       if (dirty & /*onToggleVerse*/
       32) moshafverse_changes.onToggle = /*onToggleVerse*/
@@ -3183,7 +3306,7 @@ function create_each_block_1(key_1, ctx) {
   let current;
   let if_block = (
     /*texts*/
-    ((_a = ctx[13]) == null ? void 0 : _a.primary) && create_if_block_3(ctx)
+    ((_a = ctx[20]) == null ? void 0 : _a.primary) && create_if_block_4(ctx)
   );
   return {
     key: key_1,
@@ -3205,16 +3328,16 @@ function create_each_block_1(key_1, ctx) {
       ctx = new_ctx;
       if (
         /*texts*/
-        (_a2 = ctx[13]) == null ? void 0 : _a2.primary
+        (_a2 = ctx[20]) == null ? void 0 : _a2.primary
       ) {
         if (if_block) {
           if_block.p(ctx, dirty);
-          if (dirty & /*verseTexts, pages*/
-          66) {
+          if (dirty & /*verseTexts, visiblePages*/
+          258) {
             transition_in(if_block, 1);
           }
         } else {
-          if_block = create_if_block_3(ctx);
+          if_block = create_if_block_4(ctx);
           if_block.c();
           transition_in(if_block, 1);
           if_block.m(if_block_anchor.parentNode, if_block_anchor);
@@ -3253,21 +3376,20 @@ function create_each_block4(key_1, ctx) {
   let div0;
   let t1_value = toArabicIndicDigits(
     /*page*/
-    ctx[9].pageNumber
+    ctx[16].pageNumber
   ) + "";
   let t1;
-  let t2;
   let current;
-  const if_block_creators = [create_if_block_14, create_if_block_22];
+  const if_block_creators = [create_if_block_22, create_if_block_3];
   const if_blocks = [];
   function select_block_type(ctx2, dirty) {
     if (
       /*page*/
-      ctx2[9].lines
+      ctx2[16].lines
     ) return 0;
     if (
       /*page*/
-      ctx2[9].verses
+      ctx2[16].verses
     ) return 1;
     return -1;
   }
@@ -3283,7 +3405,6 @@ function create_each_block4(key_1, ctx) {
       t0 = space();
       div0 = element("div");
       t1 = text(t1_value);
-      t2 = space();
       attr(div0, "class", "obsideen-moshaf-page-number");
       attr(div1, "class", "obsideen-moshaf-sheet");
       this.first = div1;
@@ -3296,7 +3417,6 @@ function create_each_block4(key_1, ctx) {
       append(div1, t0);
       append(div1, div0);
       append(div0, t1);
-      append(div1, t2);
       current = true;
     },
     p(new_ctx, dirty) {
@@ -3329,10 +3449,10 @@ function create_each_block4(key_1, ctx) {
           if_block = null;
         }
       }
-      if ((!current || dirty & /*pages*/
-      64) && t1_value !== (t1_value = toArabicIndicDigits(
+      if ((!current || dirty & /*visiblePages*/
+      256) && t1_value !== (t1_value = toArabicIndicDigits(
         /*page*/
-        ctx[9].pageNumber
+        ctx[16].pageNumber
       ) + "")) set_data(t1, t1_value);
     },
     i(local) {
@@ -3354,7 +3474,39 @@ function create_each_block4(key_1, ctx) {
     }
   };
 }
-function create_fragment7(ctx) {
+function create_if_block_14(ctx) {
+  let lazysentinel;
+  let current;
+  lazysentinel = new LazySentinel_default({
+    props: { onVisible: (
+      /*loadMorePages*/
+      ctx[9]
+    ) }
+  });
+  return {
+    c() {
+      create_component(lazysentinel.$$.fragment);
+    },
+    m(target, anchor) {
+      mount_component(lazysentinel, target, anchor);
+      current = true;
+    },
+    p: noop,
+    i(local) {
+      if (current) return;
+      transition_in(lazysentinel.$$.fragment, local);
+      current = true;
+    },
+    o(local) {
+      transition_out(lazysentinel.$$.fragment, local);
+      current = false;
+    },
+    d(detaching) {
+      destroy_component(lazysentinel, detaching);
+    }
+  };
+}
+function create_fragment8(ctx) {
   let div;
   let current;
   let if_block = (
@@ -3416,9 +3568,12 @@ function create_fragment7(ctx) {
     }
   };
 }
-function instance7($$self, $$props, $$invalidate) {
+var PAGES_PER_BATCH = 5;
+function instance8($$self, $$props, $$invalidate) {
   let hasLineData;
   let pages;
+  let visiblePages;
+  let hasMorePages;
   let { chapter } = $$props;
   let { verseTexts } = $$props;
   let { primaryMeta } = $$props;
@@ -3426,22 +3581,39 @@ function instance7($$self, $$props, $$invalidate) {
   let { selectedVerses } = $$props;
   let { mushafPages } = $$props;
   let { onToggleVerse } = $$props;
+  let { jumpTargetVerse = 0 } = $$props;
+  let visiblePageCount = PAGES_PER_BATCH;
+  let lastChapter = 0;
+  let lastHasLineData = false;
+  function loadMorePages() {
+    if (visiblePageCount >= pages.length) return;
+    $$invalidate(12, visiblePageCount = Math.min(visiblePageCount + PAGES_PER_BATCH, pages.length));
+  }
   $$self.$$set = ($$props2) => {
     if ("chapter" in $$props2) $$invalidate(0, chapter = $$props2.chapter);
     if ("verseTexts" in $$props2) $$invalidate(1, verseTexts = $$props2.verseTexts);
     if ("primaryMeta" in $$props2) $$invalidate(2, primaryMeta = $$props2.primaryMeta);
     if ("primaryEdition" in $$props2) $$invalidate(3, primaryEdition = $$props2.primaryEdition);
     if ("selectedVerses" in $$props2) $$invalidate(4, selectedVerses = $$props2.selectedVerses);
-    if ("mushafPages" in $$props2) $$invalidate(7, mushafPages = $$props2.mushafPages);
+    if ("mushafPages" in $$props2) $$invalidate(10, mushafPages = $$props2.mushafPages);
     if ("onToggleVerse" in $$props2) $$invalidate(5, onToggleVerse = $$props2.onToggleVerse);
+    if ("jumpTargetVerse" in $$props2) $$invalidate(11, jumpTargetVerse = $$props2.jumpTargetVerse);
   };
   $$self.$$.update = () => {
     if ($$self.$$.dirty & /*mushafPages*/
-    128) {
-      $: $$invalidate(8, hasLineData = mushafPages.size > 0);
+    1024) {
+      $: $$invalidate(15, hasLineData = mushafPages.size > 0);
+    }
+    if ($$self.$$.dirty & /*chapter, lastChapter, hasLineData, lastHasLineData*/
+    57345) {
+      $: if (chapter && (chapter.chapter !== lastChapter || hasLineData !== lastHasLineData)) {
+        $$invalidate(13, lastChapter = chapter.chapter);
+        $$invalidate(14, lastHasLineData = hasLineData);
+        $$invalidate(12, visiblePageCount = PAGES_PER_BATCH);
+      }
     }
     if ($$self.$$.dirty & /*hasLineData, mushafPages, chapter*/
-    385) {
+    33793) {
       $: $$invalidate(6, pages = (() => {
         if (hasLineData) {
           return Array.from(mushafPages.entries()).sort((a, b) => a[0] - b[0]).map(([pageNumber, lines]) => ({ pageNumber, lines }));
@@ -3449,6 +3621,26 @@ function instance7($$self, $$props, $$invalidate) {
         if (!chapter) return [];
         return Array.from(groupChapterVersesByPage(chapter).entries()).sort((a, b) => a[0] - b[0]).map(([pageNumber, verses]) => ({ pageNumber, verses }));
       })());
+    }
+    if ($$self.$$.dirty & /*jumpTargetVerse, chapter, pages, visiblePageCount*/
+    6209) {
+      $: if (jumpTargetVerse > 0 && chapter && pages.length > 0) {
+        const targetInfo = chapter.verses.find((v) => v.verse === jumpTargetVerse);
+        if (targetInfo) {
+          const targetIndex = pages.findIndex((p) => p.pageNumber === targetInfo.page);
+          if (targetIndex >= 0) {
+            $$invalidate(12, visiblePageCount = Math.max(visiblePageCount, targetIndex + 1));
+          }
+        }
+      }
+    }
+    if ($$self.$$.dirty & /*pages, visiblePageCount*/
+    4160) {
+      $: $$invalidate(8, visiblePages = pages.slice(0, visiblePageCount));
+    }
+    if ($$self.$$.dirty & /*visiblePageCount, pages*/
+    4160) {
+      $: $$invalidate(7, hasMorePages = visiblePageCount < pages.length);
     }
   };
   return [
@@ -3459,21 +3651,29 @@ function instance7($$self, $$props, $$invalidate) {
     selectedVerses,
     onToggleVerse,
     pages,
+    hasMorePages,
+    visiblePages,
+    loadMorePages,
     mushafPages,
+    jumpTargetVerse,
+    visiblePageCount,
+    lastChapter,
+    lastHasLineData,
     hasLineData
   ];
 }
 var MoshafMode = class extends SvelteComponent {
   constructor(options) {
     super();
-    init(this, options, instance7, create_fragment7, safe_not_equal, {
+    init(this, options, instance8, create_fragment8, safe_not_equal, {
       chapter: 0,
       verseTexts: 1,
       primaryMeta: 2,
       primaryEdition: 3,
       selectedVerses: 4,
-      mushafPages: 7,
-      onToggleVerse: 5
+      mushafPages: 10,
+      onToggleVerse: 5,
+      jumpTargetVerse: 11
     });
   }
 };
@@ -3578,7 +3778,7 @@ function create_if_block6(ctx) {
     }
   };
 }
-function create_fragment8(ctx) {
+function create_fragment9(ctx) {
   let div2;
   let div0;
   let span;
@@ -3833,7 +4033,7 @@ function create_fragment8(ctx) {
     }
   };
 }
-function instance8($$self, $$props, $$invalidate) {
+function instance9($$self, $$props, $$invalidate) {
   let primaryIsArabic;
   let clickable;
   let { verse } = $$props;
@@ -3881,7 +4081,7 @@ function instance8($$self, $$props, $$invalidate) {
 var Verse = class extends SvelteComponent {
   constructor(options) {
     super();
-    init(this, options, instance8, create_fragment8, safe_not_equal, {
+    init(this, options, instance9, create_fragment9, safe_not_equal, {
       verse: 0,
       texts: 1,
       primaryMeta: 7,
@@ -3897,23 +4097,24 @@ var Verse_default = Verse;
 // src/quran/components/TranslationMode.svelte
 function get_each_context5(ctx, list, i) {
   const child_ctx = ctx.slice();
-  child_ctx[4] = list[i];
+  child_ctx[14] = list[i];
   const constants_0 = (
     /*verseTexts*/
     child_ctx[1].get(
       /*verse*/
-      child_ctx[4].verse
+      child_ctx[14].verse
     )
   );
-  child_ctx[5] = constants_0;
+  child_ctx[15] = constants_0;
   return child_ctx;
 }
 function create_if_block7(ctx) {
-  let each_1_anchor;
+  let t;
+  let if_block_anchor;
   let current;
   let each_value = ensure_array_like(
-    /*chapter*/
-    ctx[0].verses
+    /*visibleVerses*/
+    ctx[5]
   );
   let each_blocks = [];
   for (let i = 0; i < each_value.length; i += 1) {
@@ -3922,12 +4123,18 @@ function create_if_block7(ctx) {
   const out = (i) => transition_out(each_blocks[i], 1, 1, () => {
     each_blocks[i] = null;
   });
+  let if_block = (
+    /*hasMorePages*/
+    ctx[4] && create_if_block_16(ctx)
+  );
   return {
     c() {
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].c();
       }
-      each_1_anchor = empty();
+      t = space();
+      if (if_block) if_block.c();
+      if_block_anchor = empty();
     },
     m(target, anchor) {
       for (let i = 0; i < each_blocks.length; i += 1) {
@@ -3935,15 +4142,17 @@ function create_if_block7(ctx) {
           each_blocks[i].m(target, anchor);
         }
       }
-      insert(target, each_1_anchor, anchor);
+      insert(target, t, anchor);
+      if (if_block) if_block.m(target, anchor);
+      insert(target, if_block_anchor, anchor);
       current = true;
     },
     p(ctx2, dirty) {
-      if (dirty & /*chapter, verseTexts, primaryMeta, primaryEdition*/
-      15) {
+      if (dirty & /*visibleVerses, verseTexts, primaryMeta, primaryEdition*/
+      46) {
         each_value = ensure_array_like(
-          /*chapter*/
-          ctx2[0].verses
+          /*visibleVerses*/
+          ctx2[5]
         );
         let i;
         for (i = 0; i < each_value.length; i += 1) {
@@ -3955,7 +4164,7 @@ function create_if_block7(ctx) {
             each_blocks[i] = create_each_block5(child_ctx);
             each_blocks[i].c();
             transition_in(each_blocks[i], 1);
-            each_blocks[i].m(each_1_anchor.parentNode, each_1_anchor);
+            each_blocks[i].m(t.parentNode, t);
           }
         }
         group_outros();
@@ -3964,12 +4173,36 @@ function create_if_block7(ctx) {
         }
         check_outros();
       }
+      if (
+        /*hasMorePages*/
+        ctx2[4]
+      ) {
+        if (if_block) {
+          if_block.p(ctx2, dirty);
+          if (dirty & /*hasMorePages*/
+          16) {
+            transition_in(if_block, 1);
+          }
+        } else {
+          if_block = create_if_block_16(ctx2);
+          if_block.c();
+          transition_in(if_block, 1);
+          if_block.m(if_block_anchor.parentNode, if_block_anchor);
+        }
+      } else if (if_block) {
+        group_outros();
+        transition_out(if_block, 1, 1, () => {
+          if_block = null;
+        });
+        check_outros();
+      }
     },
     i(local) {
       if (current) return;
       for (let i = 0; i < each_value.length; i += 1) {
         transition_in(each_blocks[i]);
       }
+      transition_in(if_block);
       current = true;
     },
     o(local) {
@@ -3977,28 +4210,31 @@ function create_if_block7(ctx) {
       for (let i = 0; i < each_blocks.length; i += 1) {
         transition_out(each_blocks[i]);
       }
+      transition_out(if_block);
       current = false;
     },
     d(detaching) {
       if (detaching) {
-        detach(each_1_anchor);
+        detach(t);
+        detach(if_block_anchor);
       }
       destroy_each(each_blocks, detaching);
+      if (if_block) if_block.d(detaching);
     }
   };
 }
-function create_if_block_16(ctx) {
+function create_if_block_24(ctx) {
   let verse_1;
   let current;
   verse_1 = new Verse_default({
     props: {
       verse: (
         /*verse*/
-        ctx[4]
+        ctx[14]
       ),
       texts: (
         /*texts*/
-        ctx[5]
+        ctx[15]
       ),
       primaryMeta: (
         /*primaryMeta*/
@@ -4021,12 +4257,12 @@ function create_if_block_16(ctx) {
     },
     p(ctx2, dirty) {
       const verse_1_changes = {};
-      if (dirty & /*chapter*/
-      1) verse_1_changes.verse = /*verse*/
-      ctx2[4];
-      if (dirty & /*verseTexts, chapter*/
-      3) verse_1_changes.texts = /*texts*/
-      ctx2[5];
+      if (dirty & /*visibleVerses*/
+      32) verse_1_changes.verse = /*verse*/
+      ctx2[14];
+      if (dirty & /*verseTexts, visibleVerses*/
+      34) verse_1_changes.texts = /*texts*/
+      ctx2[15];
       if (dirty & /*primaryMeta*/
       4) verse_1_changes.primaryMeta = /*primaryMeta*/
       ctx2[2];
@@ -4054,9 +4290,9 @@ function create_each_block5(ctx) {
   let current;
   let if_block = (
     /*texts*/
-    ctx[5] && /*texts*/
-    (ctx[5].primary || /*texts*/
-    ctx[5].secondary) && create_if_block_16(ctx)
+    ctx[15] && /*texts*/
+    (ctx[15].primary || /*texts*/
+    ctx[15].secondary) && create_if_block_24(ctx)
   );
   return {
     c() {
@@ -4071,18 +4307,18 @@ function create_each_block5(ctx) {
     p(ctx2, dirty) {
       if (
         /*texts*/
-        ctx2[5] && /*texts*/
-        (ctx2[5].primary || /*texts*/
-        ctx2[5].secondary)
+        ctx2[15] && /*texts*/
+        (ctx2[15].primary || /*texts*/
+        ctx2[15].secondary)
       ) {
         if (if_block) {
           if_block.p(ctx2, dirty);
-          if (dirty & /*verseTexts, chapter*/
-          3) {
+          if (dirty & /*verseTexts, visibleVerses*/
+          34) {
             transition_in(if_block, 1);
           }
         } else {
-          if_block = create_if_block_16(ctx2);
+          if_block = create_if_block_24(ctx2);
           if_block.c();
           transition_in(if_block, 1);
           if_block.m(if_block_anchor.parentNode, if_block_anchor);
@@ -4112,7 +4348,39 @@ function create_each_block5(ctx) {
     }
   };
 }
-function create_fragment9(ctx) {
+function create_if_block_16(ctx) {
+  let lazysentinel;
+  let current;
+  lazysentinel = new LazySentinel_default({
+    props: { onVisible: (
+      /*loadMorePages*/
+      ctx[6]
+    ) }
+  });
+  return {
+    c() {
+      create_component(lazysentinel.$$.fragment);
+    },
+    m(target, anchor) {
+      mount_component(lazysentinel, target, anchor);
+      current = true;
+    },
+    p: noop,
+    i(local) {
+      if (current) return;
+      transition_in(lazysentinel.$$.fragment, local);
+      current = true;
+    },
+    o(local) {
+      transition_out(lazysentinel.$$.fragment, local);
+      current = false;
+    },
+    d(detaching) {
+      destroy_component(lazysentinel, detaching);
+    }
+  };
+}
+function create_fragment10(ctx) {
   let div;
   let current;
   let if_block = (
@@ -4172,71 +4440,164 @@ function create_fragment9(ctx) {
     }
   };
 }
-function instance9($$self, $$props, $$invalidate) {
+var PAGES_PER_BATCH2 = 5;
+function getPageEndIndices(verses) {
+  const ends = [];
+  let lastPage = -1;
+  for (let i = 0; i < verses.length; i++) {
+    if (verses[i].page !== lastPage) {
+      if (lastPage !== -1) ends.push(i);
+      lastPage = verses[i].page;
+    }
+  }
+  ends.push(verses.length);
+  return ends;
+}
+function instance10($$self, $$props, $$invalidate) {
+  let pageEndIndices;
+  let totalPages;
+  let visibleEndIndex;
+  let visibleVerses;
+  let hasMorePages;
+  var _a;
   let { chapter } = $$props;
   let { verseTexts } = $$props;
   let { primaryMeta } = $$props;
   let { primaryEdition } = $$props;
+  let { jumpTargetVerse = 0 } = $$props;
+  let visiblePageCount = PAGES_PER_BATCH2;
+  let lastChapter = 0;
+  function loadMorePages() {
+    if (visiblePageCount >= totalPages) return;
+    $$invalidate(9, visiblePageCount = Math.min(visiblePageCount + PAGES_PER_BATCH2, totalPages));
+  }
   $$self.$$set = ($$props2) => {
     if ("chapter" in $$props2) $$invalidate(0, chapter = $$props2.chapter);
     if ("verseTexts" in $$props2) $$invalidate(1, verseTexts = $$props2.verseTexts);
     if ("primaryMeta" in $$props2) $$invalidate(2, primaryMeta = $$props2.primaryMeta);
     if ("primaryEdition" in $$props2) $$invalidate(3, primaryEdition = $$props2.primaryEdition);
+    if ("jumpTargetVerse" in $$props2) $$invalidate(7, jumpTargetVerse = $$props2.jumpTargetVerse);
   };
-  return [chapter, verseTexts, primaryMeta, primaryEdition];
+  $$self.$$.update = () => {
+    if ($$self.$$.dirty & /*chapter, lastChapter*/
+    1025) {
+      $: if (chapter && chapter.chapter !== lastChapter) {
+        $$invalidate(10, lastChapter = chapter.chapter);
+        $$invalidate(9, visiblePageCount = PAGES_PER_BATCH2);
+      }
+    }
+    if ($$self.$$.dirty & /*chapter*/
+    1) {
+      $: $$invalidate(12, pageEndIndices = chapter ? getPageEndIndices(chapter.verses) : []);
+    }
+    if ($$self.$$.dirty & /*pageEndIndices*/
+    4096) {
+      $: $$invalidate(11, totalPages = pageEndIndices.length);
+    }
+    if ($$self.$$.dirty & /*jumpTargetVerse, chapter, pageEndIndices, visiblePageCount*/
+    4737) {
+      $: if (jumpTargetVerse > 0 && chapter && pageEndIndices.length > 0) {
+        const targetIndex = chapter.verses.findIndex((v) => v.verse === jumpTargetVerse);
+        if (targetIndex >= 0) {
+          const targetPageIndex = pageEndIndices.findIndex((end) => end > targetIndex);
+          if (targetPageIndex >= 0) {
+            $$invalidate(9, visiblePageCount = Math.max(visiblePageCount, targetPageIndex + 1));
+          }
+        }
+      }
+    }
+    if ($$self.$$.dirty & /*pageEndIndices, visiblePageCount, totalPages, _a, chapter*/
+    6913) {
+      $: $$invalidate(13, visibleEndIndex = $$invalidate(8, _a = pageEndIndices[Math.min(visiblePageCount, totalPages) - 1]) !== null && _a !== void 0 ? _a : chapter ? chapter.verses.length : 0);
+    }
+    if ($$self.$$.dirty & /*chapter, visibleEndIndex*/
+    8193) {
+      $: $$invalidate(5, visibleVerses = chapter ? chapter.verses.slice(0, visibleEndIndex) : []);
+    }
+    if ($$self.$$.dirty & /*visiblePageCount, totalPages*/
+    2560) {
+      $: $$invalidate(4, hasMorePages = visiblePageCount < totalPages);
+    }
+  };
+  return [
+    chapter,
+    verseTexts,
+    primaryMeta,
+    primaryEdition,
+    hasMorePages,
+    visibleVerses,
+    loadMorePages,
+    jumpTargetVerse,
+    _a,
+    visiblePageCount,
+    lastChapter,
+    totalPages,
+    pageEndIndices,
+    visibleEndIndex
+  ];
 }
 var TranslationMode = class extends SvelteComponent {
   constructor(options) {
     super();
-    init(this, options, instance9, create_fragment9, safe_not_equal, {
+    init(this, options, instance10, create_fragment10, safe_not_equal, {
       chapter: 0,
       verseTexts: 1,
       primaryMeta: 2,
-      primaryEdition: 3
+      primaryEdition: 3,
+      jumpTargetVerse: 7
     });
   }
 };
 var TranslationMode_default = TranslationMode;
 
 // src/quran/components/QcfMode.svelte
+var { Map: Map_1 } = globals;
 function get_each_context6(ctx, list, i) {
-  const child_ctx = ctx.slice();
-  child_ctx[12] = list[i];
-  return child_ctx;
-}
-function get_each_context_12(ctx, list, i) {
-  const child_ctx = ctx.slice();
-  child_ctx[15] = list[i];
-  return child_ctx;
-}
-function get_each_context_2(ctx, list, i) {
   const child_ctx = ctx.slice();
   child_ctx[18] = list[i];
   return child_ctx;
 }
+function get_each_context_12(ctx, list, i) {
+  const child_ctx = ctx.slice();
+  child_ctx[21] = list[i];
+  return child_ctx;
+}
+function get_each_context_2(ctx, list, i) {
+  const child_ctx = ctx.slice();
+  child_ctx[24] = list[i];
+  return child_ctx;
+}
 function create_else_block2(ctx) {
   let each_blocks = [];
-  let each_1_lookup = /* @__PURE__ */ new Map();
-  let each_1_anchor;
+  let each_1_lookup = new Map_1();
+  let t;
+  let if_block_anchor;
+  let current;
   let each_value = ensure_array_like(
     /*qcfPages*/
     ctx[0]
   );
   const get_key = (ctx2) => (
     /*page*/
-    ctx2[12].page
+    ctx2[18].page
   );
   for (let i = 0; i < each_value.length; i += 1) {
     let child_ctx = get_each_context6(ctx, each_value, i);
     let key = get_key(child_ctx);
     each_1_lookup.set(key, each_blocks[i] = create_each_block6(key, child_ctx));
   }
+  let if_block = (
+    /*hasMorePages*/
+    ctx[3] && create_if_block_32(ctx)
+  );
   return {
     c() {
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].c();
       }
-      each_1_anchor = empty();
+      t = space();
+      if (if_block) if_block.c();
+      if_block_anchor = empty();
     },
     m(target, anchor) {
       for (let i = 0; i < each_blocks.length; i += 1) {
@@ -4244,29 +4605,66 @@ function create_else_block2(ctx) {
           each_blocks[i].m(target, anchor);
         }
       }
-      insert(target, each_1_anchor, anchor);
+      insert(target, t, anchor);
+      if (if_block) if_block.m(target, anchor);
+      insert(target, if_block_anchor, anchor);
+      current = true;
     },
     p(ctx2, dirty) {
       if (dirty & /*qcfPages, fontFamily, isMarker, wordDisplay*/
-      9) {
+      33) {
         each_value = ensure_array_like(
           /*qcfPages*/
           ctx2[0]
         );
-        each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value, each_1_lookup, each_1_anchor.parentNode, destroy_block, create_each_block6, each_1_anchor, get_each_context6);
+        each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value, each_1_lookup, t.parentNode, destroy_block, create_each_block6, t, get_each_context6);
       }
+      if (
+        /*hasMorePages*/
+        ctx2[3]
+      ) {
+        if (if_block) {
+          if_block.p(ctx2, dirty);
+          if (dirty & /*hasMorePages*/
+          8) {
+            transition_in(if_block, 1);
+          }
+        } else {
+          if_block = create_if_block_32(ctx2);
+          if_block.c();
+          transition_in(if_block, 1);
+          if_block.m(if_block_anchor.parentNode, if_block_anchor);
+        }
+      } else if (if_block) {
+        group_outros();
+        transition_out(if_block, 1, 1, () => {
+          if_block = null;
+        });
+        check_outros();
+      }
+    },
+    i(local) {
+      if (current) return;
+      transition_in(if_block);
+      current = true;
+    },
+    o(local) {
+      transition_out(if_block);
+      current = false;
     },
     d(detaching) {
       if (detaching) {
-        detach(each_1_anchor);
+        detach(t);
+        detach(if_block_anchor);
       }
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].d(detaching);
       }
+      if (if_block) if_block.d(detaching);
     }
   };
 }
-function create_if_block_24(ctx) {
+function create_if_block_25(ctx) {
   let div;
   return {
     c() {
@@ -4278,6 +4676,8 @@ function create_if_block_24(ctx) {
       insert(target, div, anchor);
     },
     p: noop,
+    i: noop,
+    o: noop,
     d(detaching) {
       if (detaching) {
         detach(div);
@@ -4309,6 +4709,8 @@ function create_if_block_17(ctx) {
         ctx2[2]
       );
     },
+    i: noop,
+    o: noop,
     d(detaching) {
       if (detaching) {
         detach(div);
@@ -4328,6 +4730,8 @@ function create_if_block8(ctx) {
       insert(target, div, anchor);
     },
     p: noop,
+    i: noop,
+    o: noop,
     d(detaching) {
       if (detaching) {
         detach(div);
@@ -4339,11 +4743,11 @@ function create_each_block_2(key_1, ctx) {
   let span;
   let t_value = (
     /*wordDisplay*/
-    ctx[3](
+    ctx[5](
       /*word*/
-      ctx[18],
+      ctx[24],
       /*page*/
-      ctx[12].page
+      ctx[18].page
     ) + ""
   );
   let t;
@@ -4356,11 +4760,11 @@ function create_each_block_2(key_1, ctx) {
       attr(span, "class", "obsideen-qcf-word");
       set_style(span, "font-family", "'" + fontFamily(
         /*page*/
-        ctx[12].page
+        ctx[18].page
       ) + "', var(--obsideen-font-moshaf)");
       toggle_class(span, "marker", isMarker(
         /*word*/
-        ctx[18]
+        ctx[24]
       ));
       this.first = span;
     },
@@ -4372,24 +4776,24 @@ function create_each_block_2(key_1, ctx) {
       ctx = new_ctx;
       if (dirty & /*qcfPages*/
       1 && t_value !== (t_value = /*wordDisplay*/
-      ctx[3](
+      ctx[5](
         /*word*/
-        ctx[18],
+        ctx[24],
         /*page*/
-        ctx[12].page
+        ctx[18].page
       ) + "")) set_data(t, t_value);
       if (dirty & /*qcfPages*/
       1) {
         set_style(span, "font-family", "'" + fontFamily(
           /*page*/
-          ctx[12].page
+          ctx[18].page
         ) + "', var(--obsideen-font-moshaf)");
       }
       if (dirty & /*isMarker, qcfPages*/
       1) {
         toggle_class(span, "marker", isMarker(
           /*word*/
-          ctx[18]
+          ctx[24]
         ));
       }
     },
@@ -4403,16 +4807,16 @@ function create_each_block_2(key_1, ctx) {
 function create_each_block_12(key_1, ctx) {
   let div;
   let each_blocks = [];
-  let each_1_lookup = /* @__PURE__ */ new Map();
+  let each_1_lookup = new Map_1();
   let t;
   let div_data_line_value;
   let each_value_2 = ensure_array_like(
     /*line*/
-    ctx[15].words
+    ctx[21].words
   );
   const get_key = (ctx2) => (
     /*word*/
-    ctx2[18].id
+    ctx2[24].id
   );
   for (let i = 0; i < each_value_2.length; i += 1) {
     let child_ctx = get_each_context_2(ctx, each_value_2, i);
@@ -4430,12 +4834,12 @@ function create_each_block_12(key_1, ctx) {
       t = space();
       attr(div, "class", "obsideen-qcf-line");
       attr(div, "data-line", div_data_line_value = /*line*/
-      ctx[15].lineNumber);
+      ctx[21].lineNumber);
       toggle_class(
         div,
         "partial",
         /*line*/
-        ctx[15].isPartial
+        ctx[21].isPartial
       );
       this.first = div;
     },
@@ -4451,16 +4855,16 @@ function create_each_block_12(key_1, ctx) {
     p(new_ctx, dirty) {
       ctx = new_ctx;
       if (dirty & /*fontFamily, qcfPages, isMarker, wordDisplay*/
-      9) {
+      33) {
         each_value_2 = ensure_array_like(
           /*line*/
-          ctx[15].words
+          ctx[21].words
         );
         each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx, each_value_2, each_1_lookup, div, destroy_block, create_each_block_2, t, get_each_context_2);
       }
       if (dirty & /*qcfPages*/
       1 && div_data_line_value !== (div_data_line_value = /*line*/
-      ctx[15].lineNumber)) {
+      ctx[21].lineNumber)) {
         attr(div, "data-line", div_data_line_value);
       }
       if (dirty & /*qcfPages*/
@@ -4469,7 +4873,7 @@ function create_each_block_12(key_1, ctx) {
           div,
           "partial",
           /*line*/
-          ctx[15].isPartial
+          ctx[21].isPartial
         );
       }
     },
@@ -4487,22 +4891,21 @@ function create_each_block6(key_1, ctx) {
   let div2;
   let div0;
   let each_blocks = [];
-  let each_1_lookup = /* @__PURE__ */ new Map();
+  let each_1_lookup = new Map_1();
   let t0;
   let div1;
   let t1_value = toArabicIndicDigits(
     /*page*/
-    ctx[12].page
+    ctx[18].page
   ) + "";
   let t1;
-  let t2;
   let each_value_1 = ensure_array_like(
     /*page*/
-    ctx[12].lines
+    ctx[18].lines
   );
   const get_key = (ctx2) => (
     /*line*/
-    ctx2[15].lineNumber
+    ctx2[21].lineNumber
   );
   for (let i = 0; i < each_value_1.length; i += 1) {
     let child_ctx = get_each_context_12(ctx, each_value_1, i);
@@ -4521,7 +4924,6 @@ function create_each_block6(key_1, ctx) {
       t0 = space();
       div1 = element("div");
       t1 = text(t1_value);
-      t2 = space();
       attr(div0, "class", "obsideen-qcf-lines");
       attr(div1, "class", "obsideen-qcf-page-number");
       attr(div2, "class", "obsideen-qcf-sheet");
@@ -4538,22 +4940,21 @@ function create_each_block6(key_1, ctx) {
       append(div2, t0);
       append(div2, div1);
       append(div1, t1);
-      append(div2, t2);
     },
     p(new_ctx, dirty) {
       ctx = new_ctx;
       if (dirty & /*qcfPages, fontFamily, isMarker, wordDisplay*/
-      9) {
+      33) {
         each_value_1 = ensure_array_like(
           /*page*/
-          ctx[12].lines
+          ctx[18].lines
         );
         each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx, each_value_1, each_1_lookup, div0, destroy_block, create_each_block_12, null, get_each_context_12);
       }
       if (dirty & /*qcfPages*/
       1 && t1_value !== (t1_value = toArabicIndicDigits(
         /*page*/
-        ctx[12].page
+        ctx[18].page
       ) + "")) set_data(t1, t1_value);
     },
     d(detaching) {
@@ -4566,25 +4967,75 @@ function create_each_block6(key_1, ctx) {
     }
   };
 }
-function create_fragment10(ctx) {
+function create_if_block_32(ctx) {
+  let lazysentinel;
+  let current;
+  lazysentinel = new LazySentinel_default({
+    props: {
+      onVisible: (
+        /*loadMorePages*/
+        ctx[4]
+      ),
+      disabled: (
+        /*loading*/
+        ctx[1]
+      )
+    }
+  });
+  return {
+    c() {
+      create_component(lazysentinel.$$.fragment);
+    },
+    m(target, anchor) {
+      mount_component(lazysentinel, target, anchor);
+      current = true;
+    },
+    p(ctx2, dirty) {
+      const lazysentinel_changes = {};
+      if (dirty & /*loading*/
+      2) lazysentinel_changes.disabled = /*loading*/
+      ctx2[1];
+      lazysentinel.$set(lazysentinel_changes);
+    },
+    i(local) {
+      if (current) return;
+      transition_in(lazysentinel.$$.fragment, local);
+      current = true;
+    },
+    o(local) {
+      transition_out(lazysentinel.$$.fragment, local);
+      current = false;
+    },
+    d(detaching) {
+      destroy_component(lazysentinel, detaching);
+    }
+  };
+}
+function create_fragment11(ctx) {
   let div;
+  let current_block_type_index;
+  let if_block;
+  let current;
+  const if_block_creators = [create_if_block8, create_if_block_17, create_if_block_25, create_else_block2];
+  const if_blocks = [];
   function select_block_type(ctx2, dirty) {
     if (
       /*loading*/
-      ctx2[1]
-    ) return create_if_block8;
+      ctx2[1] && /*qcfPages*/
+      ctx2[0].length === 0
+    ) return 0;
     if (
       /*error*/
       ctx2[2]
-    ) return create_if_block_17;
+    ) return 1;
     if (
       /*qcfPages*/
       ctx2[0].length === 0
-    ) return create_if_block_24;
-    return create_else_block2;
+    ) return 2;
+    return 3;
   }
-  let current_block_type = select_block_type(ctx, -1);
-  let if_block = current_block_type(ctx);
+  current_block_type_index = select_block_type(ctx, -1);
+  if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx);
   return {
     c() {
       div = element("div");
@@ -4593,30 +5044,49 @@ function create_fragment10(ctx) {
     },
     m(target, anchor) {
       insert(target, div, anchor);
-      if_block.m(div, null);
+      if_blocks[current_block_type_index].m(div, null);
+      current = true;
     },
     p(ctx2, [dirty]) {
-      if (current_block_type === (current_block_type = select_block_type(ctx2, dirty)) && if_block) {
-        if_block.p(ctx2, dirty);
+      let previous_block_index = current_block_type_index;
+      current_block_type_index = select_block_type(ctx2, dirty);
+      if (current_block_type_index === previous_block_index) {
+        if_blocks[current_block_type_index].p(ctx2, dirty);
       } else {
-        if_block.d(1);
-        if_block = current_block_type(ctx2);
-        if (if_block) {
+        group_outros();
+        transition_out(if_blocks[previous_block_index], 1, 1, () => {
+          if_blocks[previous_block_index] = null;
+        });
+        check_outros();
+        if_block = if_blocks[current_block_type_index];
+        if (!if_block) {
+          if_block = if_blocks[current_block_type_index] = if_block_creators[current_block_type_index](ctx2);
           if_block.c();
-          if_block.m(div, null);
+        } else {
+          if_block.p(ctx2, dirty);
         }
+        transition_in(if_block, 1);
+        if_block.m(div, null);
       }
     },
-    i: noop,
-    o: noop,
+    i(local) {
+      if (current) return;
+      transition_in(if_block);
+      current = true;
+    },
+    o(local) {
+      transition_out(if_block);
+      current = false;
+    },
     d(detaching) {
       if (detaching) {
         detach(div);
       }
-      if_block.d();
+      if_blocks[current_block_type_index].d();
     }
   };
 }
+var PAGES_PER_BATCH3 = 5;
 function fontFamily(page) {
   return `QCFp${page}`;
 }
@@ -4637,26 +5107,37 @@ function injectQcfFontStyle(page, fontUrl) {
 function isMarker(word) {
   return word.char_type_name === "end";
 }
-function instance10($$self, $$props, $$invalidate) {
+function instance11($$self, $$props, $$invalidate) {
   let chapterPages;
+  let visibleChapterPages;
+  let hasMorePages;
   let { chapter } = $$props;
   let { pageCatalog } = $$props;
   let { app } = $$props;
   let { manifestDir } = $$props;
+  let { jumpTargetVerse = 0 } = $$props;
   let qcfPages = [];
   let loading = false;
   let error = "";
   let loadedFonts = /* @__PURE__ */ new Set();
-  function loadChapterPages() {
+  let visiblePageCount = PAGES_PER_BATCH3;
+  let lastChapter = 0;
+  function loadMorePages() {
+    if (visiblePageCount >= chapterPages.length || loading) return;
+    $$invalidate(11, visiblePageCount = Math.min(visiblePageCount + PAGES_PER_BATCH3, chapterPages.length));
+  }
+  function loadVisiblePages() {
     return __awaiter(this, void 0, void 0, function* () {
-      if (chapterPages.length === 0) {
+      if (visibleChapterPages.length === 0) {
         $$invalidate(0, qcfPages = []);
         return;
       }
       $$invalidate(1, loading = true);
       $$invalidate(2, error = "");
       const chapterNumber = chapter.chapter;
-      const results = yield Promise.all(chapterPages.map((pageRef) => __awaiter(this, void 0, void 0, function* () {
+      const results = yield Promise.all(visibleChapterPages.map((pageRef) => __awaiter(this, void 0, void 0, function* () {
+        const cached = qcfPages.find((p) => p.page === pageRef.page);
+        if (cached) return cached;
         const pageData = yield loadQcfPageData(app, manifestDir, pageRef.page);
         if (!pageData) return null;
         const fontUrl = getQcfFontUrl(app, manifestDir, pageRef.page);
@@ -4671,10 +5152,14 @@ function instance10($$self, $$props, $$invalidate) {
       })));
       const failed = results.findIndex((r) => r === null);
       if (failed >= 0) {
-        $$invalidate(2, error = `Failed to load page ${chapterPages[failed].page} data.`);
-        $$invalidate(0, qcfPages = []);
+        $$invalidate(2, error = `Failed to load page ${visibleChapterPages[failed].page} data.`);
       } else {
-        $$invalidate(0, qcfPages = results);
+        $$invalidate(2, error = "");
+        const merged = new Map(qcfPages.map((p) => [p.page, p]));
+        for (const page of results) {
+          merged.set(page.page, page);
+        }
+        $$invalidate(0, qcfPages = Array.from(merged.values()).sort((a, b) => a.page - b.page));
       }
       $$invalidate(1, loading = false);
     });
@@ -4696,47 +5181,93 @@ function instance10($$self, $$props, $$invalidate) {
     return word.text_uthmani;
   }
   $$self.$$set = ($$props2) => {
-    if ("chapter" in $$props2) $$invalidate(4, chapter = $$props2.chapter);
-    if ("pageCatalog" in $$props2) $$invalidate(5, pageCatalog = $$props2.pageCatalog);
-    if ("app" in $$props2) $$invalidate(6, app = $$props2.app);
-    if ("manifestDir" in $$props2) $$invalidate(7, manifestDir = $$props2.manifestDir);
+    if ("chapter" in $$props2) $$invalidate(6, chapter = $$props2.chapter);
+    if ("pageCatalog" in $$props2) $$invalidate(7, pageCatalog = $$props2.pageCatalog);
+    if ("app" in $$props2) $$invalidate(8, app = $$props2.app);
+    if ("manifestDir" in $$props2) $$invalidate(9, manifestDir = $$props2.manifestDir);
+    if ("jumpTargetVerse" in $$props2) $$invalidate(10, jumpTargetVerse = $$props2.jumpTargetVerse);
   };
   $$self.$$.update = () => {
     if ($$self.$$.dirty & /*chapter, pageCatalog*/
-    48) {
-      $: chapterPages = chapter ? getPagesForChapter(pageCatalog, chapter.chapter) : [];
+    192) {
+      $: $$invalidate(14, chapterPages = chapter ? getPagesForChapter(pageCatalog, chapter.chapter) : []);
     }
-    if ($$self.$$.dirty & /*chapter, app, manifestDir*/
-    208) {
-      $: if (chapter && app && manifestDir) {
-        loadChapterPages();
+    if ($$self.$$.dirty & /*chapter, lastChapter*/
+    4160) {
+      $: if (chapter && chapter.chapter !== lastChapter) {
+        $$invalidate(12, lastChapter = chapter.chapter);
+        $$invalidate(11, visiblePageCount = PAGES_PER_BATCH3);
+        $$invalidate(0, qcfPages = []);
+      }
+    }
+    if ($$self.$$.dirty & /*jumpTargetVerse, chapter, chapterPages, visiblePageCount*/
+    19520) {
+      $: if (jumpTargetVerse > 0 && chapter && chapterPages.length > 0) {
+        const targetInfo = chapter.verses.find((v) => v.verse === jumpTargetVerse);
+        if (targetInfo) {
+          const targetIndex = chapterPages.findIndex((p) => p.page === targetInfo.page);
+          if (targetIndex >= 0) {
+            $$invalidate(11, visiblePageCount = Math.max(visiblePageCount, targetIndex + 1));
+          }
+        }
+      }
+    }
+    if ($$self.$$.dirty & /*chapterPages, visiblePageCount*/
+    18432) {
+      $: $$invalidate(13, visibleChapterPages = chapterPages.slice(0, visiblePageCount));
+    }
+    if ($$self.$$.dirty & /*visiblePageCount, chapterPages*/
+    18432) {
+      $: $$invalidate(3, hasMorePages = visiblePageCount < chapterPages.length);
+    }
+    if ($$self.$$.dirty & /*chapter, app, manifestDir, visibleChapterPages*/
+    9024) {
+      $: if (chapter && app && manifestDir && visibleChapterPages.length > 0) {
+        void loadVisiblePages();
       }
     }
   };
-  return [qcfPages, loading, error, wordDisplay, chapter, pageCatalog, app, manifestDir];
+  return [
+    qcfPages,
+    loading,
+    error,
+    hasMorePages,
+    loadMorePages,
+    wordDisplay,
+    chapter,
+    pageCatalog,
+    app,
+    manifestDir,
+    jumpTargetVerse,
+    visiblePageCount,
+    lastChapter,
+    visibleChapterPages,
+    chapterPages
+  ];
 }
 var QcfMode = class extends SvelteComponent {
   constructor(options) {
     super();
-    init(this, options, instance10, create_fragment10, safe_not_equal, {
-      chapter: 4,
-      pageCatalog: 5,
-      app: 6,
-      manifestDir: 7
+    init(this, options, instance11, create_fragment11, safe_not_equal, {
+      chapter: 6,
+      pageCatalog: 7,
+      app: 8,
+      manifestDir: 9,
+      jumpTargetVerse: 10
     });
   }
 };
 var QcfMode_default = QcfMode;
 
 // src/quran/components/ReaderView.svelte
-function create_if_block_4(ctx) {
+function create_if_block_42(ctx) {
   let controls;
   let current;
   controls = new Controls_default({
     props: {
       editions: (
         /*editions*/
-        ctx[16]
+        ctx[17]
       ),
       primaryEdition: (
         /*primaryEdition*/
@@ -4748,11 +5279,11 @@ function create_if_block_4(ctx) {
       ),
       onPrimaryChange: (
         /*handlePrimaryChange*/
-        ctx[18]
+        ctx[19]
       ),
       onSecondaryChange: (
         /*handleSecondaryChange*/
-        ctx[19]
+        ctx[20]
       )
     }
   });
@@ -4767,8 +5298,8 @@ function create_if_block_4(ctx) {
     p(ctx2, dirty) {
       const controls_changes = {};
       if (dirty[0] & /*editions*/
-      65536) controls_changes.editions = /*editions*/
-      ctx2[16];
+      131072) controls_changes.editions = /*editions*/
+      ctx2[17];
       if (dirty[0] & /*primaryEdition*/
       8) controls_changes.primaryEdition = /*primaryEdition*/
       ctx2[3];
@@ -4806,11 +5337,15 @@ function create_else_block3(ctx) {
       ),
       primaryMeta: (
         /*primaryMeta*/
-        ctx[13]
+        ctx[14]
       ),
       primaryEdition: (
         /*primaryEdition*/
         ctx[3]
+      ),
+      jumpTargetVerse: (
+        /*jumpTargetVerse*/
+        ctx[13]
       )
     }
   });
@@ -4831,11 +5366,14 @@ function create_else_block3(ctx) {
       64) translationmode_changes.verseTexts = /*verseTexts*/
       ctx2[6];
       if (dirty[0] & /*primaryMeta*/
-      8192) translationmode_changes.primaryMeta = /*primaryMeta*/
-      ctx2[13];
+      16384) translationmode_changes.primaryMeta = /*primaryMeta*/
+      ctx2[14];
       if (dirty[0] & /*primaryEdition*/
       8) translationmode_changes.primaryEdition = /*primaryEdition*/
       ctx2[3];
+      if (dirty[0] & /*jumpTargetVerse*/
+      8192) translationmode_changes.jumpTargetVerse = /*jumpTargetVerse*/
+      ctx2[13];
       translationmode.$set(translationmode_changes);
     },
     i(local) {
@@ -4852,7 +5390,7 @@ function create_else_block3(ctx) {
     }
   };
 }
-function create_if_block_32(ctx) {
+function create_if_block_33(ctx) {
   let moshafmode;
   let current;
   moshafmode = new MoshafMode_default({
@@ -4867,7 +5405,7 @@ function create_if_block_32(ctx) {
       ),
       primaryMeta: (
         /*primaryMeta*/
-        ctx[13]
+        ctx[14]
       ),
       primaryEdition: (
         /*primaryEdition*/
@@ -4883,7 +5421,11 @@ function create_if_block_32(ctx) {
       ),
       onToggleVerse: (
         /*toggleVerse*/
-        ctx[21]
+        ctx[22]
+      ),
+      jumpTargetVerse: (
+        /*jumpTargetVerse*/
+        ctx[13]
       )
     }
   });
@@ -4904,8 +5446,8 @@ function create_if_block_32(ctx) {
       64) moshafmode_changes.verseTexts = /*verseTexts*/
       ctx2[6];
       if (dirty[0] & /*primaryMeta*/
-      8192) moshafmode_changes.primaryMeta = /*primaryMeta*/
-      ctx2[13];
+      16384) moshafmode_changes.primaryMeta = /*primaryMeta*/
+      ctx2[14];
       if (dirty[0] & /*primaryEdition*/
       8) moshafmode_changes.primaryEdition = /*primaryEdition*/
       ctx2[3];
@@ -4915,6 +5457,9 @@ function create_if_block_32(ctx) {
       if (dirty[0] & /*mushafPages*/
       4096) moshafmode_changes.mushafPages = /*mushafPages*/
       ctx2[12];
+      if (dirty[0] & /*jumpTargetVerse*/
+      8192) moshafmode_changes.jumpTargetVerse = /*jumpTargetVerse*/
+      ctx2[13];
       moshafmode.$set(moshafmode_changes);
     },
     i(local) {
@@ -4931,7 +5476,7 @@ function create_if_block_32(ctx) {
     }
   };
 }
-function create_if_block_25(ctx) {
+function create_if_block_26(ctx) {
   let div;
   return {
     c() {
@@ -4972,6 +5517,10 @@ function create_if_block_18(ctx) {
       manifestDir: (
         /*manifestDir*/
         ctx[1]
+      ),
+      jumpTargetVerse: (
+        /*jumpTargetVerse*/
+        ctx[13]
       )
     }
   });
@@ -4997,6 +5546,9 @@ function create_if_block_18(ctx) {
       if (dirty[0] & /*manifestDir*/
       2) qcfmode_changes.manifestDir = /*manifestDir*/
       ctx2[1];
+      if (dirty[0] & /*jumpTargetVerse*/
+      8192) qcfmode_changes.jumpTargetVerse = /*jumpTargetVerse*/
+      ctx2[13];
       qcfmode.$set(qcfmode_changes);
     },
     i(local) {
@@ -5034,7 +5586,7 @@ function create_if_block9(ctx) {
     }
   };
 }
-function create_fragment11(ctx) {
+function create_fragment12(ctx) {
   let div1;
   let toolbar;
   let t0;
@@ -5061,15 +5613,15 @@ function create_fragment11(ctx) {
       ),
       onChangeSurah: (
         /*changeSurah*/
-        ctx[17]
+        ctx[18]
       ),
       onJumpToVerse: (
         /*jumpToVerse*/
-        ctx[22]
+        ctx[23]
       ),
       onToggleMode: (
         /*toggleMode*/
-        ctx[20]
+        ctx[21]
       )
     }
   });
@@ -5079,13 +5631,13 @@ function create_fragment11(ctx) {
   ) } });
   let if_block0 = (
     /*readerMode*/
-    ctx[5] === "translation" && create_if_block_4(ctx)
+    ctx[5] === "translation" && create_if_block_42(ctx)
   );
   const if_block_creators = [
     create_if_block9,
     create_if_block_18,
-    create_if_block_25,
-    create_if_block_32,
+    create_if_block_26,
+    create_if_block_33,
     create_else_block3
   ];
   const if_blocks = [];
@@ -5094,7 +5646,7 @@ function create_fragment11(ctx) {
     ctx2[7]) return 0;
     if (
       /*isQcf*/
-      ctx2[15]
+      ctx2[16]
     ) return 1;
     if (
       /*verseTexts*/
@@ -5102,7 +5654,7 @@ function create_fragment11(ctx) {
     ) return 2;
     if (
       /*isMoshaf*/
-      ctx2[14]
+      ctx2[15]
     ) return 3;
     return 4;
   }
@@ -5125,8 +5677,8 @@ function create_fragment11(ctx) {
         div1,
         "obsideen-moshaf",
         /*isMoshaf*/
-        ctx[14] || /*isQcf*/
-        ctx[15]
+        ctx[15] || /*isQcf*/
+        ctx[16]
       );
     },
     m(target, anchor) {
@@ -5139,7 +5691,7 @@ function create_fragment11(ctx) {
       append(div1, t2);
       append(div1, div0);
       if_blocks[current_block_type_index].m(div0, null);
-      ctx[35](div0);
+      ctx[36](div0);
       current = true;
     },
     p(ctx2, dirty) {
@@ -5170,7 +5722,7 @@ function create_fragment11(ctx) {
             transition_in(if_block0, 1);
           }
         } else {
-          if_block0 = create_if_block_4(ctx2);
+          if_block0 = create_if_block_42(ctx2);
           if_block0.c();
           transition_in(if_block0, 1);
           if_block0.m(div1, t2);
@@ -5203,13 +5755,13 @@ function create_fragment11(ctx) {
         if_block1.m(div0, null);
       }
       if (!current || dirty[0] & /*isMoshaf, isQcf*/
-      49152) {
+      98304) {
         toggle_class(
           div1,
           "obsideen-moshaf",
           /*isMoshaf*/
-          ctx2[14] || /*isQcf*/
-          ctx2[15]
+          ctx2[15] || /*isQcf*/
+          ctx2[16]
         );
       }
     },
@@ -5236,11 +5788,11 @@ function create_fragment11(ctx) {
       destroy_component(surahheader);
       if (if_block0) if_block0.d();
       if_blocks[current_block_type_index].d();
-      ctx[35](null);
+      ctx[36](null);
     }
   };
 }
-function instance11($$self, $$props, $$invalidate) {
+function instance12($$self, $$props, $$invalidate) {
   let chapters;
   let chapter;
   let editions;
@@ -5268,6 +5820,7 @@ function instance11($$self, $$props, $$invalidate) {
   let lineTexts = /* @__PURE__ */ new Map();
   let mushafLineMap = /* @__PURE__ */ new Map();
   let mushafPages = /* @__PURE__ */ new Map();
+  let jumpTargetVerse = 0;
   function buildMushafLineMapForChapter(chapter2, vTexts, editionLineTexts) {
     if (!chapter2 || !editionLineTexts || editionLineTexts.length === 0) {
       return /* @__PURE__ */ new Map();
@@ -5300,14 +5853,14 @@ function instance11($$self, $$props, $$invalidate) {
   function initialize() {
     return __awaiter(this, void 0, void 0, function* () {
       $$invalidate(
-        29,
+        30,
         [quranInfo, catalog, pageCatalog] = yield Promise.all([
           loadQuranInfo(app, manifestDir),
           loadEditionsCatalog(app, manifestDir),
           loadPageCatalog(app, manifestDir)
         ]),
         quranInfo,
-        $$invalidate(30, catalog),
+        $$invalidate(31, catalog),
         $$invalidate(9, pageCatalog)
       );
       $$invalidate(2, currentSurah = 1);
@@ -5318,8 +5871,8 @@ function instance11($$self, $$props, $$invalidate) {
     return __awaiter(this, void 0, void 0, function* () {
       const primaryData = yield loadTranslation(app, manifestDir, settings.externalDataPath, primaryEdition);
       const secondaryData = yield loadTranslation(app, manifestDir, settings.externalDataPath, secondaryEdition);
-      $$invalidate(31, primaryMap = buildVerseMap(primaryData));
-      $$invalidate(32, secondaryMap = buildVerseMap(secondaryData));
+      $$invalidate(32, primaryMap = buildVerseMap(primaryData));
+      $$invalidate(33, secondaryMap = buildVerseMap(secondaryData));
       yield ensureLineByLineLoaded(primaryEdition);
     });
   }
@@ -5328,7 +5881,7 @@ function instance11($$self, $$props, $$invalidate) {
       if (lineTexts.has(name)) return;
       const texts = yield loadLineByLineText(app, manifestDir, settings.externalDataPath, name);
       if (texts) {
-        $$invalidate(33, lineTexts = new Map(lineTexts));
+        $$invalidate(34, lineTexts = new Map(lineTexts));
         lineTexts.set(name, texts);
       }
     });
@@ -5347,22 +5900,22 @@ function instance11($$self, $$props, $$invalidate) {
   function handlePrimaryChange(name) {
     return __awaiter(this, void 0, void 0, function* () {
       $$invalidate(3, primaryEdition = name);
-      $$invalidate(23, settings = Object.assign(Object.assign({}, settings), { primaryEdition: name }));
+      $$invalidate(24, settings = Object.assign(Object.assign({}, settings), { primaryEdition: name }));
       onSettingsChange(settings);
       const [data] = yield Promise.all([
         loadTranslation(app, manifestDir, settings.externalDataPath, name),
         ensureLineByLineLoaded(name)
       ]);
-      $$invalidate(31, primaryMap = buildVerseMap(data));
+      $$invalidate(32, primaryMap = buildVerseMap(data));
     });
   }
   function handleSecondaryChange(name) {
     return __awaiter(this, void 0, void 0, function* () {
       $$invalidate(4, secondaryEdition = name);
-      $$invalidate(23, settings = Object.assign(Object.assign({}, settings), { secondaryEdition: name }));
+      $$invalidate(24, settings = Object.assign(Object.assign({}, settings), { secondaryEdition: name }));
       onSettingsChange(settings);
       const data = yield loadTranslation(app, manifestDir, settings.externalDataPath, name);
-      $$invalidate(32, secondaryMap = buildVerseMap(data));
+      $$invalidate(33, secondaryMap = buildVerseMap(data));
     });
   }
   function toggleMode() {
@@ -5373,7 +5926,7 @@ function instance11($$self, $$props, $$invalidate) {
     } else {
       $$invalidate(5, readerMode = "moshaf");
     }
-    $$invalidate(23, settings = Object.assign(Object.assign({}, settings), { readerMode }));
+    $$invalidate(24, settings = Object.assign(Object.assign({}, settings), { readerMode }));
     onSettingsChange(settings);
   }
   function toggleVerse(verse) {
@@ -5393,17 +5946,28 @@ function instance11($$self, $$props, $$invalidate) {
     $$invalidate(10, selectedVerses = /* @__PURE__ */ new Set());
   }
   function jumpToVerse(num) {
-    if (!chapter) return;
-    let target = num;
-    if (target < 1) target = 1;
-    if (target > chapter.verses.length) target = chapter.verses.length;
-    const selector = isMoshaf ? `.obsideen-moshaf-verse-flow[data-verse="${target}"]` : `.obsideen-verse[data-verse="${target}"]`;
-    const el = versesContainer === null || versesContainer === void 0 ? void 0 : versesContainer.querySelector(selector);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      el.classList.add("obsideen-highlight");
-      setTimeout(() => el.classList.remove("obsideen-highlight"), 1500);
-    }
+    return __awaiter(this, void 0, void 0, function* () {
+      if (!chapter) return;
+      let target = num;
+      if (target < 1) target = 1;
+      if (target > chapter.verses.length) target = chapter.verses.length;
+      $$invalidate(13, jumpTargetVerse = target);
+      yield tick();
+      const selector = isMoshaf ? `.obsideen-moshaf-verse-flow[data-verse="${target}"]` : `.obsideen-verse[data-verse="${target}"]`;
+      let el = versesContainer === null || versesContainer === void 0 ? void 0 : versesContainer.querySelector(selector);
+      let attempts = 0;
+      while (!el && attempts < 30) {
+        yield new Promise((r) => setTimeout(r, 100));
+        el = versesContainer === null || versesContainer === void 0 ? void 0 : versesContainer.querySelector(selector);
+        attempts++;
+      }
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.classList.add("obsideen-highlight");
+        setTimeout(() => el.classList.remove("obsideen-highlight"), 1500);
+      }
+      $$invalidate(13, jumpTargetVerse = 0);
+    });
   }
   function getSelectedSorted() {
     return Array.from(selectedVerses).sort((a, b) => a - b);
@@ -5455,44 +6019,46 @@ function instance11($$self, $$props, $$invalidate) {
   $$self.$$set = ($$props2) => {
     if ("app" in $$props2) $$invalidate(0, app = $$props2.app);
     if ("manifestDir" in $$props2) $$invalidate(1, manifestDir = $$props2.manifestDir);
-    if ("settings" in $$props2) $$invalidate(23, settings = $$props2.settings);
-    if ("onSettingsChange" in $$props2) $$invalidate(24, onSettingsChange = $$props2.onSettingsChange);
+    if ("settings" in $$props2) $$invalidate(24, settings = $$props2.settings);
+    if ("onSettingsChange" in $$props2) $$invalidate(25, onSettingsChange = $$props2.onSettingsChange);
   };
   $$self.$$.update = () => {
     if ($$self.$$.dirty[0] & /*quranInfo, _a*/
-    805306368) {
-      $: $$invalidate(8, chapters = $$invalidate(28, _a = quranInfo === null || quranInfo === void 0 ? void 0 : quranInfo.chapters) !== null && _a !== void 0 ? _a : []);
+    1610612736) {
+      $: $$invalidate(8, chapters = $$invalidate(29, _a = quranInfo === null || quranInfo === void 0 ? void 0 : quranInfo.chapters) !== null && _a !== void 0 ? _a : []);
     }
     if ($$self.$$.dirty[0] & /*chapters, currentSurah*/
     260) {
       $: $$invalidate(7, chapter = chapters.find((c) => c.chapter === currentSurah));
     }
-    if ($$self.$$.dirty[0] & /*catalog*/
-    1073741824) {
-      $: $$invalidate(16, editions = listEditions(catalog));
+    if ($$self.$$.dirty[1] & /*catalog*/
+    1) {
+      $: $$invalidate(17, editions = listEditions(catalog));
     }
-    if ($$self.$$.dirty[0] & /*catalog, primaryEdition*/
-    1073741832) {
-      $: $$invalidate(13, primaryMeta = getEditionMeta(catalog, primaryEdition));
+    if ($$self.$$.dirty[0] & /*primaryEdition*/
+    8 | $$self.$$.dirty[1] & /*catalog*/
+    1) {
+      $: $$invalidate(14, primaryMeta = getEditionMeta(catalog, primaryEdition));
     }
-    if ($$self.$$.dirty[0] & /*catalog, secondaryEdition*/
-    1073741840) {
+    if ($$self.$$.dirty[0] & /*secondaryEdition*/
+    16 | $$self.$$.dirty[1] & /*catalog*/
+    1) {
       $: secondaryMeta = getEditionMeta(catalog, secondaryEdition);
     }
     if ($$self.$$.dirty[0] & /*readerMode*/
     32) {
-      $: $$invalidate(14, isMoshaf = readerMode === "moshaf");
+      $: $$invalidate(15, isMoshaf = readerMode === "moshaf");
     }
     if ($$self.$$.dirty[0] & /*readerMode*/
     32) {
-      $: $$invalidate(15, isQcf = readerMode === "qcf");
+      $: $$invalidate(16, isQcf = readerMode === "qcf");
     }
     if ($$self.$$.dirty[0] & /*chapter, verseTexts, primaryEdition*/
     200 | $$self.$$.dirty[1] & /*primaryMap, secondaryMap, lineTexts, mushafLineMap*/
-    15) {
+    30) {
       $: {
         $$invalidate(6, verseTexts = buildVerseTexts(chapter, primaryMap, secondaryMap));
-        $$invalidate(34, mushafLineMap = buildMushafLineMapForChapter(chapter, verseTexts, lineTexts.get(primaryEdition)));
+        $$invalidate(35, mushafLineMap = buildMushafLineMapForChapter(chapter, verseTexts, lineTexts.get(primaryEdition)));
         $$invalidate(12, mushafPages = groupMushafLinesByPage(mushafLineMap));
       }
     }
@@ -5511,6 +6077,7 @@ function instance11($$self, $$props, $$invalidate) {
     selectedVerses,
     versesContainer,
     mushafPages,
+    jumpTargetVerse,
     primaryMeta,
     isMoshaf,
     isQcf,
@@ -5542,30 +6109,30 @@ var ReaderView = class extends SvelteComponent {
     init(
       this,
       options,
-      instance11,
-      create_fragment11,
+      instance12,
+      create_fragment12,
       safe_not_equal,
       {
         app: 0,
         manifestDir: 1,
-        settings: 23,
-        onSettingsChange: 24,
-        initialize: 25,
-        copySelectedVerses: 26,
-        insertSelectedVerses: 27
+        settings: 24,
+        onSettingsChange: 25,
+        initialize: 26,
+        copySelectedVerses: 27,
+        insertSelectedVerses: 28
       },
       null,
       [-1, -1]
     );
   }
   get initialize() {
-    return this.$$.ctx[25];
-  }
-  get copySelectedVerses() {
     return this.$$.ctx[26];
   }
-  get insertSelectedVerses() {
+  get copySelectedVerses() {
     return this.$$.ctx[27];
+  }
+  get insertSelectedVerses() {
+    return this.$$.ctx[28];
   }
 };
 var ReaderView_default = ReaderView;
@@ -5968,7 +6535,7 @@ function create_each_block7(key_1, ctx) {
     }
   };
 }
-function create_fragment12(ctx) {
+function create_fragment13(ctx) {
   let div;
   function select_block_type(ctx2, dirty) {
     if (
@@ -6011,7 +6578,7 @@ function create_fragment12(ctx) {
     }
   };
 }
-function instance12($$self, $$props, $$invalidate) {
+function instance13($$self, $$props, $$invalidate) {
   let { books } = $$props;
   let { onOpen } = $$props;
   const click_handler = (book) => onOpen(book);
@@ -6024,7 +6591,7 @@ function instance12($$self, $$props, $$invalidate) {
 var HadithBookList = class extends SvelteComponent {
   constructor(options) {
     super();
-    init(this, options, instance12, create_fragment12, safe_not_equal, { books: 0, onOpen: 1 });
+    init(this, options, instance13, create_fragment13, safe_not_equal, { books: 0, onOpen: 1 });
   }
 };
 var HadithBookList_default = HadithBookList;
@@ -6088,7 +6655,7 @@ function create_if_block11(ctx) {
     }
   };
 }
-function create_fragment13(ctx) {
+function create_fragment14(ctx) {
   let div6;
   let div2;
   let div0;
@@ -6285,7 +6852,7 @@ function create_fragment13(ctx) {
     }
   };
 }
-function instance13($$self, $$props, $$invalidate) {
+function instance14($$self, $$props, $$invalidate) {
   let { hadith } = $$props;
   let { bookRef } = $$props;
   let { chapter } = $$props;
@@ -6309,7 +6876,7 @@ function instance13($$self, $$props, $$invalidate) {
 var HadithResult = class extends SvelteComponent {
   constructor(options) {
     super();
-    init(this, options, instance13, create_fragment13, safe_not_equal, {
+    init(this, options, instance14, create_fragment14, safe_not_equal, {
       hadith: 0,
       bookRef: 1,
       chapter: 2,
@@ -6321,22 +6888,22 @@ var HadithResult = class extends SvelteComponent {
 var HadithResult_default = HadithResult;
 
 // src/hadith/components/HadithBookView.svelte
-var { Map: Map_1 } = globals;
+var { Map: Map_12 } = globals;
 function get_each_context8(ctx, list, i) {
   const child_ctx = ctx.slice();
-  child_ctx[12] = list[i];
+  child_ctx[17] = list[i];
   return child_ctx;
 }
 function get_each_context_13(ctx, list, i) {
   const child_ctx = ctx.slice();
-  child_ctx[15] = list[i];
+  child_ctx[20] = list[i];
   return child_ctx;
 }
 function create_each_block_13(key_1, ctx) {
   let option;
   let t_value = (
     /*chapter*/
-    ctx[15].english + ""
+    ctx[20].english + ""
   );
   let t;
   let option_value_value;
@@ -6347,7 +6914,7 @@ function create_each_block_13(key_1, ctx) {
       option = element("option");
       t = text(t_value);
       option.__value = option_value_value = /*chapter*/
-      ctx[15].id;
+      ctx[20].id;
       set_input_value(option, option.__value);
       this.first = option;
     },
@@ -6359,10 +6926,10 @@ function create_each_block_13(key_1, ctx) {
       ctx = new_ctx;
       if (dirty & /*bookData*/
       2 && t_value !== (t_value = /*chapter*/
-      ctx[15].english + "")) set_data(t, t_value);
+      ctx[20].english + "")) set_data(t, t_value);
       if (dirty & /*bookData*/
       2 && option_value_value !== (option_value_value = /*chapter*/
-      ctx[15].id)) {
+      ctx[20].id)) {
         option.__value = option_value_value;
         set_input_value(option, option.__value);
       }
@@ -6376,28 +6943,35 @@ function create_each_block_13(key_1, ctx) {
 }
 function create_else_block5(ctx) {
   let each_blocks = [];
-  let each_1_lookup = new Map_1();
-  let each_1_anchor;
+  let each_1_lookup = new Map_12();
+  let t;
+  let if_block_anchor;
   let current;
   let each_value = ensure_array_like(
-    /*filteredHadiths*/
-    ctx[8]
+    /*visibleHadiths*/
+    ctx[10]
   );
   const get_key = (ctx2) => (
     /*hadith*/
-    ctx2[12].id
+    ctx2[17].id
   );
   for (let i = 0; i < each_value.length; i += 1) {
     let child_ctx = get_each_context8(ctx, each_value, i);
     let key = get_key(child_ctx);
     each_1_lookup.set(key, each_blocks[i] = create_each_block8(key, child_ctx));
   }
+  let if_block = (
+    /*hasMore*/
+    ctx[9] && create_if_block_110(ctx)
+  );
   return {
     c() {
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].c();
       }
-      each_1_anchor = empty();
+      t = space();
+      if (if_block) if_block.c();
+      if_block_anchor = empty();
     },
     m(target, anchor) {
       for (let i = 0; i < each_blocks.length; i += 1) {
@@ -6405,18 +6979,43 @@ function create_else_block5(ctx) {
           each_blocks[i].m(target, anchor);
         }
       }
-      insert(target, each_1_anchor, anchor);
+      insert(target, t, anchor);
+      if (if_block) if_block.m(target, anchor);
+      insert(target, if_block_anchor, anchor);
       current = true;
     },
     p(ctx2, dirty) {
-      if (dirty & /*filteredHadiths, bookRef, chapterMap, onCopy, onInsert*/
-      409) {
+      if (dirty & /*visibleHadiths, bookRef, chapterMap, onCopy, onInsert*/
+      1305) {
         each_value = ensure_array_like(
-          /*filteredHadiths*/
-          ctx2[8]
+          /*visibleHadiths*/
+          ctx2[10]
         );
         group_outros();
-        each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value, each_1_lookup, each_1_anchor.parentNode, outro_and_destroy_block, create_each_block8, each_1_anchor, get_each_context8);
+        each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value, each_1_lookup, t.parentNode, outro_and_destroy_block, create_each_block8, t, get_each_context8);
+        check_outros();
+      }
+      if (
+        /*hasMore*/
+        ctx2[9]
+      ) {
+        if (if_block) {
+          if_block.p(ctx2, dirty);
+          if (dirty & /*hasMore*/
+          512) {
+            transition_in(if_block, 1);
+          }
+        } else {
+          if_block = create_if_block_110(ctx2);
+          if_block.c();
+          transition_in(if_block, 1);
+          if_block.m(if_block_anchor.parentNode, if_block_anchor);
+        }
+      } else if (if_block) {
+        group_outros();
+        transition_out(if_block, 1, 1, () => {
+          if_block = null;
+        });
         check_outros();
       }
     },
@@ -6425,21 +7024,25 @@ function create_else_block5(ctx) {
       for (let i = 0; i < each_value.length; i += 1) {
         transition_in(each_blocks[i]);
       }
+      transition_in(if_block);
       current = true;
     },
     o(local) {
       for (let i = 0; i < each_blocks.length; i += 1) {
         transition_out(each_blocks[i]);
       }
+      transition_out(if_block);
       current = false;
     },
     d(detaching) {
       if (detaching) {
-        detach(each_1_anchor);
+        detach(t);
+        detach(if_block_anchor);
       }
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].d(detaching);
       }
+      if (if_block) if_block.d(detaching);
     }
   };
 }
@@ -6472,7 +7075,7 @@ function create_each_block8(key_1, ctx) {
     props: {
       hadith: (
         /*hadith*/
-        ctx[12]
+        ctx[17]
       ),
       bookRef: (
         /*bookRef*/
@@ -6480,9 +7083,9 @@ function create_each_block8(key_1, ctx) {
       ),
       chapter: (
         /*chapterMap*/
-        ctx[7].get(
+        ctx[8].get(
           /*hadith*/
-          ctx[12].chapterId
+          ctx[17].chapterId
         )
       ),
       onCopy: (
@@ -6511,17 +7114,17 @@ function create_each_block8(key_1, ctx) {
     p(new_ctx, dirty) {
       ctx = new_ctx;
       const hadithresult_changes = {};
-      if (dirty & /*filteredHadiths*/
-      256) hadithresult_changes.hadith = /*hadith*/
-      ctx[12];
+      if (dirty & /*visibleHadiths*/
+      1024) hadithresult_changes.hadith = /*hadith*/
+      ctx[17];
       if (dirty & /*bookRef*/
       1) hadithresult_changes.bookRef = /*bookRef*/
       ctx[0];
-      if (dirty & /*chapterMap, filteredHadiths*/
-      384) hadithresult_changes.chapter = /*chapterMap*/
-      ctx[7].get(
+      if (dirty & /*chapterMap, visibleHadiths*/
+      1280) hadithresult_changes.chapter = /*chapterMap*/
+      ctx[8].get(
         /*hadith*/
-        ctx[12].chapterId
+        ctx[17].chapterId
       );
       if (dirty & /*onCopy*/
       8) hadithresult_changes.onCopy = /*onCopy*/
@@ -6548,7 +7151,39 @@ function create_each_block8(key_1, ctx) {
     }
   };
 }
-function create_fragment14(ctx) {
+function create_if_block_110(ctx) {
+  let lazysentinel;
+  let current;
+  lazysentinel = new LazySentinel_default({
+    props: { onVisible: (
+      /*loadMoreHadiths*/
+      ctx[11]
+    ) }
+  });
+  return {
+    c() {
+      create_component(lazysentinel.$$.fragment);
+    },
+    m(target, anchor) {
+      mount_component(lazysentinel, target, anchor);
+      current = true;
+    },
+    p: noop,
+    i(local) {
+      if (current) return;
+      transition_in(lazysentinel.$$.fragment, local);
+      current = true;
+    },
+    o(local) {
+      transition_out(lazysentinel.$$.fragment, local);
+      current = false;
+    },
+    d(detaching) {
+      destroy_component(lazysentinel, detaching);
+    }
+  };
+}
+function create_fragment15(ctx) {
   let div6;
   let div3;
   let button;
@@ -6585,7 +7220,7 @@ function create_fragment14(ctx) {
   let select;
   let option;
   let each_blocks = [];
-  let each_1_lookup = new Map_1();
+  let each_1_lookup = new Map_12();
   let t12;
   let input;
   let t13;
@@ -6601,7 +7236,7 @@ function create_fragment14(ctx) {
   );
   const get_key = (ctx2) => (
     /*chapter*/
-    ctx2[15].id
+    ctx2[20].id
   );
   for (let i = 0; i < each_value_1.length; i += 1) {
     let child_ctx = get_each_context_13(ctx, each_value_1, i);
@@ -6613,7 +7248,7 @@ function create_fragment14(ctx) {
   function select_block_type(ctx2, dirty) {
     if (
       /*filteredHadiths*/
-      ctx2[8].length === 0
+      ctx2[7].length === 0
     ) return 0;
     return 1;
   }
@@ -6663,7 +7298,7 @@ function create_fragment14(ctx) {
         ctx[5] === void 0
       ) add_render_callback(() => (
         /*select_change_handler*/
-        ctx[9].call(select)
+        ctx[14].call(select)
       ));
       attr(input, "class", "obsideen-hadith-query");
       attr(input, "type", "text");
@@ -6726,13 +7361,13 @@ function create_fragment14(ctx) {
             select,
             "change",
             /*select_change_handler*/
-            ctx[9]
+            ctx[14]
           ),
           listen(
             input,
             "input",
             /*input_input_handler*/
-            ctx[10]
+            ctx[15]
           )
         ];
         mounted = true;
@@ -6820,9 +7455,12 @@ function create_fragment14(ctx) {
     }
   };
 }
-function instance14($$self, $$props, $$invalidate) {
+var HADITHS_PER_BATCH = 20;
+function instance15($$self, $$props, $$invalidate) {
   let chapterMap;
   let filteredHadiths;
+  let visibleHadiths;
+  let hasMore;
   let { bookRef } = $$props;
   let { bookData } = $$props;
   let { onBack } = $$props;
@@ -6830,9 +7468,15 @@ function instance14($$self, $$props, $$invalidate) {
   let { onInsert } = $$props;
   let chapterFilter = "all";
   let query = "";
+  let visibleCount = HADITHS_PER_BATCH;
+  let filterKey = "";
   function chapterName(chapterId) {
     const ch = chapterMap.get(chapterId);
     return ch ? ch.english : `Chapter ${chapterId}`;
+  }
+  function loadMoreHadiths() {
+    if (visibleCount >= filteredHadiths.length) return;
+    $$invalidate(12, visibleCount = Math.min(visibleCount + HADITHS_PER_BATCH, filteredHadiths.length));
   }
   function select_change_handler() {
     chapterFilter = select_value(this);
@@ -6853,11 +7497,21 @@ function instance14($$self, $$props, $$invalidate) {
   $$self.$$.update = () => {
     if ($$self.$$.dirty & /*bookData*/
     2) {
-      $: $$invalidate(7, chapterMap = new Map(bookData.chapters.map((c) => [c.id, c])));
+      $: $$invalidate(8, chapterMap = new Map(bookData.chapters.map((c) => [c.id, c])));
+    }
+    if ($$self.$$.dirty & /*chapterFilter, query, filterKey*/
+    8288) {
+      $: {
+        const newKey = `${chapterFilter}:${query.trim()}`;
+        if (newKey !== filterKey) {
+          $$invalidate(13, filterKey = newKey);
+          $$invalidate(12, visibleCount = HADITHS_PER_BATCH);
+        }
+      }
     }
     if ($$self.$$.dirty & /*bookData, chapterFilter, query*/
     98) {
-      $: $$invalidate(8, filteredHadiths = (() => {
+      $: $$invalidate(7, filteredHadiths = (() => {
         let list = bookData.hadiths;
         if (chapterFilter !== "all") {
           list = list.filter((h) => h.chapterId === chapterFilter);
@@ -6873,6 +7527,14 @@ function instance14($$self, $$props, $$invalidate) {
         return list;
       })());
     }
+    if ($$self.$$.dirty & /*filteredHadiths, visibleCount*/
+    4224) {
+      $: $$invalidate(10, visibleHadiths = filteredHadiths.slice(0, visibleCount));
+    }
+    if ($$self.$$.dirty & /*visibleCount, filteredHadiths*/
+    4224) {
+      $: $$invalidate(9, hasMore = visibleCount < filteredHadiths.length);
+    }
   };
   return [
     bookRef,
@@ -6882,8 +7544,13 @@ function instance14($$self, $$props, $$invalidate) {
     onInsert,
     chapterFilter,
     query,
-    chapterMap,
     filteredHadiths,
+    chapterMap,
+    hasMore,
+    visibleHadiths,
+    loadMoreHadiths,
+    visibleCount,
+    filterKey,
     select_change_handler,
     input_input_handler
   ];
@@ -6891,7 +7558,7 @@ function instance14($$self, $$props, $$invalidate) {
 var HadithBookView = class extends SvelteComponent {
   constructor(options) {
     super();
-    init(this, options, instance14, create_fragment14, safe_not_equal, {
+    init(this, options, instance15, create_fragment15, safe_not_equal, {
       bookRef: 0,
       bookData: 1,
       onBack: 2,
@@ -6903,13 +7570,13 @@ var HadithBookView = class extends SvelteComponent {
 var HadithBookView_default = HadithBookView;
 
 // src/hadith/components/HadithView.svelte
-var { Map: Map_12 } = globals;
+var { Map: Map_13 } = globals;
 function get_each_context9(ctx, list, i) {
   const child_ctx = ctx.slice();
-  child_ctx[29] = list[i];
+  child_ctx[33] = list[i];
   return child_ctx;
 }
-function create_if_block_7(ctx) {
+function create_if_block_8(ctx) {
   let button;
   let mounted;
   let dispose;
@@ -6926,7 +7593,7 @@ function create_if_block_7(ctx) {
           button,
           "click",
           /*backToBooks*/
-          ctx[13]
+          ctx[15]
         );
         mounted = true;
       }
@@ -6941,7 +7608,7 @@ function create_if_block_7(ctx) {
     }
   };
 }
-function create_if_block_6(ctx) {
+function create_if_block_7(ctx) {
   let div;
   let t;
   return {
@@ -6949,7 +7616,7 @@ function create_if_block_6(ctx) {
       div = element("div");
       t = text(
         /*status*/
-        ctx[2]
+        ctx[3]
       );
       attr(div, "class", "obsideen-hadith-status");
     },
@@ -6959,10 +7626,10 @@ function create_if_block_6(ctx) {
     },
     p(ctx2, dirty) {
       if (dirty[0] & /*status*/
-      4) set_data(
+      8) set_data(
         t,
         /*status*/
-        ctx2[2]
+        ctx2[3]
       );
     },
     d(detaching) {
@@ -6972,7 +7639,7 @@ function create_if_block_6(ctx) {
     }
   };
 }
-function create_if_block_5(ctx) {
+function create_if_block_6(ctx) {
   let div2;
   let div0;
   let t0;
@@ -6986,14 +7653,14 @@ function create_if_block_5(ctx) {
       div0 = element("div");
       t0 = text(
         /*error*/
-        ctx[3]
+        ctx[4]
       );
       t1 = space();
       div1 = element("div");
       t2 = text("Resolved path: ");
       t3 = text(
         /*basePath*/
-        ctx[0]
+        ctx[1]
       );
       attr(div1, "class", "obsideen-hadith-path");
       attr(div2, "class", "obsideen-hadith-error");
@@ -7009,16 +7676,16 @@ function create_if_block_5(ctx) {
     },
     p(ctx2, dirty) {
       if (dirty[0] & /*error*/
-      8) set_data(
+      16) set_data(
         t0,
         /*error*/
-        ctx2[3]
+        ctx2[4]
       );
       if (dirty[0] & /*basePath*/
-      1) set_data(
+      2) set_data(
         t3,
         /*basePath*/
-        ctx2[0]
+        ctx2[1]
       );
     },
     d(detaching) {
@@ -7028,21 +7695,21 @@ function create_if_block_5(ctx) {
     }
   };
 }
-function create_if_block_26(ctx) {
+function create_if_block_27(ctx) {
   let current_block_type_index;
   let if_block;
   let if_block_anchor;
   let current;
-  const if_block_creators = [create_if_block_33, create_if_block_42, create_else_block6];
+  const if_block_creators = [create_if_block_34, create_if_block_43, create_else_block6];
   const if_blocks = [];
   function select_block_type_1(ctx2, dirty) {
     if (
       /*searching*/
-      ctx2[9]
+      ctx2[10]
     ) return 0;
     if (
       /*searchResults*/
-      ctx2[10].length === 0
+      ctx2[0].length === 0
     ) return 1;
     return 2;
   }
@@ -7097,30 +7764,30 @@ function create_if_block_26(ctx) {
     }
   };
 }
-function create_if_block_110(ctx) {
+function create_if_block_111(ctx) {
   let hadithbookview;
   let current;
   hadithbookview = new HadithBookView_default({
     props: {
       bookRef: (
         /*selectedBook*/
-        ctx[5]
+        ctx[6]
       ),
       bookData: (
         /*bookData*/
-        ctx[6]
+        ctx[7]
       ),
       onBack: (
         /*backToBooks*/
-        ctx[13]
+        ctx[15]
       ),
       onCopy: (
         /*copyHadith*/
-        ctx[16]
+        ctx[19]
       ),
       onInsert: (
         /*insertHadith*/
-        ctx[17]
+        ctx[20]
       )
     }
   });
@@ -7135,11 +7802,11 @@ function create_if_block_110(ctx) {
     p(ctx2, dirty) {
       const hadithbookview_changes = {};
       if (dirty[0] & /*selectedBook*/
-      32) hadithbookview_changes.bookRef = /*selectedBook*/
-      ctx2[5];
-      if (dirty[0] & /*bookData*/
-      64) hadithbookview_changes.bookData = /*bookData*/
+      64) hadithbookview_changes.bookRef = /*selectedBook*/
       ctx2[6];
+      if (dirty[0] & /*bookData*/
+      128) hadithbookview_changes.bookData = /*bookData*/
+      ctx2[7];
       hadithbookview.$set(hadithbookview_changes);
     },
     i(local) {
@@ -7163,11 +7830,11 @@ function create_if_block13(ctx) {
     props: {
       books: (
         /*books*/
-        ctx[1]
+        ctx[2]
       ),
       onOpen: (
         /*openBook*/
-        ctx[12]
+        ctx[14]
       )
     }
   });
@@ -7182,8 +7849,8 @@ function create_if_block13(ctx) {
     p(ctx2, dirty) {
       const hadithbooklist_changes = {};
       if (dirty[0] & /*books*/
-      2) hadithbooklist_changes.books = /*books*/
-      ctx2[1];
+      4) hadithbooklist_changes.books = /*books*/
+      ctx2[2];
       hadithbooklist.$set(hadithbooklist_changes);
     },
     i(local) {
@@ -7202,28 +7869,35 @@ function create_if_block13(ctx) {
 }
 function create_else_block6(ctx) {
   let each_blocks = [];
-  let each_1_lookup = new Map_12();
-  let each_1_anchor;
+  let each_1_lookup = new Map_13();
+  let t;
+  let if_block_anchor;
   let current;
   let each_value = ensure_array_like(
-    /*searchResults*/
-    ctx[10]
+    /*visibleSearchResults*/
+    ctx[12]
   );
   const get_key = (ctx2) => (
     /*result*/
-    ctx2[29].hadith.id
+    ctx2[33].hadith.id
   );
   for (let i = 0; i < each_value.length; i += 1) {
     let child_ctx = get_each_context9(ctx, each_value, i);
     let key = get_key(child_ctx);
     each_1_lookup.set(key, each_blocks[i] = create_each_block9(key, child_ctx));
   }
+  let if_block = (
+    /*hasMoreSearchResults*/
+    ctx[11] && create_if_block_5(ctx)
+  );
   return {
     c() {
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].c();
       }
-      each_1_anchor = empty();
+      t = space();
+      if (if_block) if_block.c();
+      if_block_anchor = empty();
     },
     m(target, anchor) {
       for (let i = 0; i < each_blocks.length; i += 1) {
@@ -7231,18 +7905,43 @@ function create_else_block6(ctx) {
           each_blocks[i].m(target, anchor);
         }
       }
-      insert(target, each_1_anchor, anchor);
+      insert(target, t, anchor);
+      if (if_block) if_block.m(target, anchor);
+      insert(target, if_block_anchor, anchor);
       current = true;
     },
     p(ctx2, dirty) {
-      if (dirty[0] & /*searchResults, copyHadith, insertHadith*/
-      197632) {
+      if (dirty[0] & /*visibleSearchResults, copyHadith, insertHadith*/
+      1576960) {
         each_value = ensure_array_like(
-          /*searchResults*/
-          ctx2[10]
+          /*visibleSearchResults*/
+          ctx2[12]
         );
         group_outros();
-        each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value, each_1_lookup, each_1_anchor.parentNode, outro_and_destroy_block, create_each_block9, each_1_anchor, get_each_context9);
+        each_blocks = update_keyed_each(each_blocks, dirty, get_key, 1, ctx2, each_value, each_1_lookup, t.parentNode, outro_and_destroy_block, create_each_block9, t, get_each_context9);
+        check_outros();
+      }
+      if (
+        /*hasMoreSearchResults*/
+        ctx2[11]
+      ) {
+        if (if_block) {
+          if_block.p(ctx2, dirty);
+          if (dirty[0] & /*hasMoreSearchResults*/
+          2048) {
+            transition_in(if_block, 1);
+          }
+        } else {
+          if_block = create_if_block_5(ctx2);
+          if_block.c();
+          transition_in(if_block, 1);
+          if_block.m(if_block_anchor.parentNode, if_block_anchor);
+        }
+      } else if (if_block) {
+        group_outros();
+        transition_out(if_block, 1, 1, () => {
+          if_block = null;
+        });
         check_outros();
       }
     },
@@ -7251,25 +7950,29 @@ function create_else_block6(ctx) {
       for (let i = 0; i < each_value.length; i += 1) {
         transition_in(each_blocks[i]);
       }
+      transition_in(if_block);
       current = true;
     },
     o(local) {
       for (let i = 0; i < each_blocks.length; i += 1) {
         transition_out(each_blocks[i]);
       }
+      transition_out(if_block);
       current = false;
     },
     d(detaching) {
       if (detaching) {
-        detach(each_1_anchor);
+        detach(t);
+        detach(if_block_anchor);
       }
       for (let i = 0; i < each_blocks.length; i += 1) {
         each_blocks[i].d(detaching);
       }
+      if (if_block) if_block.d(detaching);
     }
   };
 }
-function create_if_block_42(ctx) {
+function create_if_block_43(ctx) {
   let div;
   return {
     c() {
@@ -7290,7 +7993,7 @@ function create_if_block_42(ctx) {
     }
   };
 }
-function create_if_block_33(ctx) {
+function create_if_block_34(ctx) {
   let div;
   return {
     c() {
@@ -7319,23 +8022,23 @@ function create_each_block9(key_1, ctx) {
     props: {
       hadith: (
         /*result*/
-        ctx[29].hadith
+        ctx[33].hadith
       ),
       bookRef: (
         /*result*/
-        ctx[29].bookRef
+        ctx[33].bookRef
       ),
       chapter: (
         /*result*/
-        ctx[29].chapter
+        ctx[33].chapter
       ),
       onCopy: (
         /*copyHadith*/
-        ctx[16]
+        ctx[19]
       ),
       onInsert: (
         /*insertHadith*/
-        ctx[17]
+        ctx[20]
       )
     }
   });
@@ -7355,15 +8058,15 @@ function create_each_block9(key_1, ctx) {
     p(new_ctx, dirty) {
       ctx = new_ctx;
       const hadithresult_changes = {};
-      if (dirty[0] & /*searchResults*/
-      1024) hadithresult_changes.hadith = /*result*/
-      ctx[29].hadith;
-      if (dirty[0] & /*searchResults*/
-      1024) hadithresult_changes.bookRef = /*result*/
-      ctx[29].bookRef;
-      if (dirty[0] & /*searchResults*/
-      1024) hadithresult_changes.chapter = /*result*/
-      ctx[29].chapter;
+      if (dirty[0] & /*visibleSearchResults*/
+      4096) hadithresult_changes.hadith = /*result*/
+      ctx[33].hadith;
+      if (dirty[0] & /*visibleSearchResults*/
+      4096) hadithresult_changes.bookRef = /*result*/
+      ctx[33].bookRef;
+      if (dirty[0] & /*visibleSearchResults*/
+      4096) hadithresult_changes.chapter = /*result*/
+      ctx[33].chapter;
       hadithresult.$set(hadithresult_changes);
     },
     i(local) {
@@ -7383,7 +8086,41 @@ function create_each_block9(key_1, ctx) {
     }
   };
 }
-function create_fragment15(ctx) {
+function create_if_block_5(ctx) {
+  let lazysentinel;
+  let current;
+  lazysentinel = new LazySentinel_default({
+    props: {
+      onVisible: (
+        /*loadMoreSearchResults*/
+        ctx[18]
+      )
+    }
+  });
+  return {
+    c() {
+      create_component(lazysentinel.$$.fragment);
+    },
+    m(target, anchor) {
+      mount_component(lazysentinel, target, anchor);
+      current = true;
+    },
+    p: noop,
+    i(local) {
+      if (current) return;
+      transition_in(lazysentinel.$$.fragment, local);
+      current = true;
+    },
+    o(local) {
+      transition_out(lazysentinel.$$.fragment, local);
+      current = false;
+    },
+    d(detaching) {
+      destroy_component(lazysentinel, detaching);
+    }
+  };
+}
+function create_fragment16(ctx) {
   let div2;
   let div0;
   let t0;
@@ -7397,7 +8134,7 @@ function create_fragment15(ctx) {
   let button0;
   let t6_value = (
     /*searching*/
-    ctx[9] ? "Searching\u2026" : "Search"
+    ctx[10] ? "Searching\u2026" : "Search"
   );
   let t6;
   let t7;
@@ -7413,32 +8150,32 @@ function create_fragment15(ctx) {
   let dispose;
   let if_block0 = (
     /*activeView*/
-    ctx[4] !== "books" && create_if_block_7(ctx)
+    ctx[5] !== "books" && create_if_block_8(ctx)
   );
   let if_block1 = (
     /*status*/
-    ctx[2] && create_if_block_6(ctx)
+    ctx[3] && create_if_block_7(ctx)
   );
   let if_block2 = (
     /*error*/
-    ctx[3] && create_if_block_5(ctx)
+    ctx[4] && create_if_block_6(ctx)
   );
-  const if_block_creators = [create_if_block13, create_if_block_110, create_if_block_26];
+  const if_block_creators = [create_if_block13, create_if_block_111, create_if_block_27];
   const if_blocks = [];
   function select_block_type(ctx2, dirty) {
     if (
       /*activeView*/
-      ctx2[4] === "books"
+      ctx2[5] === "books"
     ) return 0;
     if (
       /*activeView*/
-      ctx2[4] === "book" && /*selectedBook*/
-      ctx2[5] && /*bookData*/
-      ctx2[6]
+      ctx2[5] === "book" && /*selectedBook*/
+      ctx2[6] && /*bookData*/
+      ctx2[7]
     ) return 1;
     if (
       /*activeView*/
-      ctx2[4] === "search"
+      ctx2[5] === "search"
     ) return 2;
     return -1;
   }
@@ -7485,14 +8222,14 @@ function create_fragment15(ctx) {
       attr(select, "class", "obsideen-hadith-language");
       if (
         /*searchIn*/
-        ctx[8] === void 0
+        ctx[9] === void 0
       ) add_render_callback(() => (
         /*select_change_handler*/
-        ctx[23].call(select)
+        ctx[27].call(select)
       ));
       attr(button0, "class", "obsideen-action-btn mod-cta");
       button0.disabled = /*searching*/
-      ctx[9];
+      ctx[10];
       attr(button1, "class", "obsideen-nav-btn");
       attr(button1, "title", "Reload books from disk");
       attr(div0, "class", "obsideen-hadith-toolbar");
@@ -7508,7 +8245,7 @@ function create_fragment15(ctx) {
       set_input_value(
         input,
         /*query*/
-        ctx[7]
+        ctx[8]
       );
       append(div0, t1);
       append(div0, select);
@@ -7518,7 +8255,7 @@ function create_fragment15(ctx) {
       select_option(
         select,
         /*searchIn*/
-        ctx[8],
+        ctx[9],
         true
       );
       append(div0, t5);
@@ -7542,31 +8279,31 @@ function create_fragment15(ctx) {
             input,
             "input",
             /*input_input_handler*/
-            ctx[22]
+            ctx[26]
           ),
           listen(
             input,
             "keydown",
             /*handleKeyDown*/
-            ctx[15]
+            ctx[17]
           ),
           listen(
             select,
             "change",
             /*select_change_handler*/
-            ctx[23]
+            ctx[27]
           ),
           listen(
             button0,
             "click",
             /*performSearch*/
-            ctx[14]
+            ctx[16]
           ),
           listen(
             button1,
             "click",
             /*refreshBooks*/
-            ctx[11]
+            ctx[13]
           )
         ];
         mounted = true;
@@ -7575,12 +8312,12 @@ function create_fragment15(ctx) {
     p(ctx2, dirty) {
       if (
         /*activeView*/
-        ctx2[4] !== "books"
+        ctx2[5] !== "books"
       ) {
         if (if_block0) {
           if_block0.p(ctx2, dirty);
         } else {
-          if_block0 = create_if_block_7(ctx2);
+          if_block0 = create_if_block_8(ctx2);
           if_block0.c();
           if_block0.m(div0, t0);
         }
@@ -7589,38 +8326,38 @@ function create_fragment15(ctx) {
         if_block0 = null;
       }
       if (dirty[0] & /*query*/
-      128 && input.value !== /*query*/
-      ctx2[7]) {
+      256 && input.value !== /*query*/
+      ctx2[8]) {
         set_input_value(
           input,
           /*query*/
-          ctx2[7]
-        );
-      }
-      if (dirty[0] & /*searchIn*/
-      256) {
-        select_option(
-          select,
-          /*searchIn*/
           ctx2[8]
         );
       }
-      if ((!current || dirty[0] & /*searching*/
-      512) && t6_value !== (t6_value = /*searching*/
-      ctx2[9] ? "Searching\u2026" : "Search")) set_data(t6, t6_value);
-      if (!current || dirty[0] & /*searching*/
+      if (dirty[0] & /*searchIn*/
       512) {
+        select_option(
+          select,
+          /*searchIn*/
+          ctx2[9]
+        );
+      }
+      if ((!current || dirty[0] & /*searching*/
+      1024) && t6_value !== (t6_value = /*searching*/
+      ctx2[10] ? "Searching\u2026" : "Search")) set_data(t6, t6_value);
+      if (!current || dirty[0] & /*searching*/
+      1024) {
         button0.disabled = /*searching*/
-        ctx2[9];
+        ctx2[10];
       }
       if (
         /*status*/
-        ctx2[2]
+        ctx2[3]
       ) {
         if (if_block1) {
           if_block1.p(ctx2, dirty);
         } else {
-          if_block1 = create_if_block_6(ctx2);
+          if_block1 = create_if_block_7(ctx2);
           if_block1.c();
           if_block1.m(div2, t10);
         }
@@ -7630,12 +8367,12 @@ function create_fragment15(ctx) {
       }
       if (
         /*error*/
-        ctx2[3]
+        ctx2[4]
       ) {
         if (if_block2) {
           if_block2.p(ctx2, dirty);
         } else {
-          if_block2 = create_if_block_5(ctx2);
+          if_block2 = create_if_block_6(ctx2);
           if_block2.c();
           if_block2.m(div2, t11);
         }
@@ -7697,9 +8434,12 @@ function create_fragment15(ctx) {
   };
 }
 var MAX_RESULTS = 200;
-function instance15($$self, $$props, $$invalidate) {
+var HADITHS_PER_BATCH2 = 20;
+function instance16($$self, $$props, $$invalidate) {
   let basePath;
   let bundledPath;
+  let visibleSearchResults;
+  let hasMoreSearchResults;
   let { app } = $$props;
   let { manifestDir } = $$props;
   let { settings } = $$props;
@@ -7714,6 +8454,7 @@ function instance15($$self, $$props, $$invalidate) {
   let searchIn = "both";
   let searching = false;
   let searchResults = [];
+  let visibleSearchCount = HADITHS_PER_BATCH2;
   function initialize() {
     return __awaiter(this, void 0, void 0, function* () {
       yield refreshBooks();
@@ -7721,35 +8462,35 @@ function instance15($$self, $$props, $$invalidate) {
   }
   function refreshBooks() {
     return __awaiter(this, void 0, void 0, function* () {
-      $$invalidate(2, status = "Loading books\u2026");
-      $$invalidate(3, error = "");
+      $$invalidate(3, status = "Loading books\u2026");
+      $$invalidate(4, error = "");
       const result = yield discoverHadithBooks(app, basePath, manifestDir);
-      $$invalidate(1, books = result.books);
+      $$invalidate(2, books = result.books);
       if (result.effectivePath) {
-        $$invalidate(0, basePath = result.effectivePath);
+        $$invalidate(1, basePath = result.effectivePath);
       }
       if (result.error) {
-        $$invalidate(3, error = result.error);
-        $$invalidate(2, status = result.usedFallback ? `Loaded ${books.length} book${books.length === 1 ? "" : "s"} from bundled data.` : "");
+        $$invalidate(4, error = result.error);
+        $$invalidate(3, status = result.usedFallback ? `Loaded ${books.length} book${books.length === 1 ? "" : "s"} from bundled data.` : "");
       } else if (books.length === 0) {
-        $$invalidate(2, status = "");
-        $$invalidate(3, error = `No hadith books found at ${basePath}. Using bundled path: ${bundledPath}. You can override it in settings.`);
+        $$invalidate(3, status = "");
+        $$invalidate(4, error = `No hadith books found at ${basePath}. Using bundled path: ${bundledPath}. You can override it in settings.`);
       } else {
-        $$invalidate(2, status = `Loaded ${books.length} book${books.length === 1 ? "" : "s"}.`);
+        $$invalidate(3, status = `Loaded ${books.length} book${books.length === 1 ? "" : "s"}.`);
       }
     });
   }
   function openBook(ref) {
     return __awaiter(this, void 0, void 0, function* () {
-      $$invalidate(5, selectedBook = ref);
-      $$invalidate(4, activeView = "book");
-      $$invalidate(6, bookData = yield ensureBookLoaded(ref));
+      $$invalidate(6, selectedBook = ref);
+      $$invalidate(5, activeView = "book");
+      $$invalidate(7, bookData = yield ensureBookLoaded(ref));
     });
   }
   function backToBooks() {
-    $$invalidate(4, activeView = "books");
-    $$invalidate(5, selectedBook = null);
-    $$invalidate(6, bookData = null);
+    $$invalidate(5, activeView = "books");
+    $$invalidate(6, selectedBook = null);
+    $$invalidate(7, bookData = null);
   }
   function ensureBookLoaded(ref) {
     return __awaiter(this, void 0, void 0, function* () {
@@ -7772,11 +8513,12 @@ function instance15($$self, $$props, $$invalidate) {
         new Notice("No hadith books loaded to search.");
         return;
       }
-      $$invalidate(4, activeView = "search");
-      $$invalidate(9, searching = true);
-      $$invalidate(10, searchResults = []);
-      $$invalidate(2, status = "Searching\u2026");
-      $$invalidate(3, error = "");
+      $$invalidate(5, activeView = "search");
+      $$invalidate(10, searching = true);
+      $$invalidate(0, searchResults = []);
+      $$invalidate(25, visibleSearchCount = HADITHS_PER_BATCH2);
+      $$invalidate(3, status = "Searching\u2026");
+      $$invalidate(4, error = "");
       try {
         for (const ref of books) {
           const data = yield ensureBookLoaded(ref);
@@ -7784,7 +8526,7 @@ function instance15($$self, $$props, $$invalidate) {
           const chapterMap = new Map(data.chapters.map((c) => [c.id, c]));
           for (const hadith of data.hadiths) {
             if (matchesHadith(hadith, query, searchIn)) {
-              $$invalidate(10, searchResults = [
+              $$invalidate(0, searchResults = [
                 ...searchResults,
                 {
                   hadith,
@@ -7793,16 +8535,16 @@ function instance15($$self, $$props, $$invalidate) {
                 }
               ]);
               if (searchResults.length >= MAX_RESULTS) {
-                $$invalidate(2, status = `Showing first ${MAX_RESULTS} results.`);
-                $$invalidate(9, searching = false);
+                $$invalidate(3, status = `Showing first ${MAX_RESULTS} results.`);
+                $$invalidate(10, searching = false);
                 return;
               }
             }
           }
         }
-        $$invalidate(2, status = `Found ${searchResults.length} result${searchResults.length === 1 ? "" : "s"}.`);
+        $$invalidate(3, status = `Found ${searchResults.length} result${searchResults.length === 1 ? "" : "s"}.`);
       } finally {
-        $$invalidate(9, searching = false);
+        $$invalidate(10, searching = false);
       }
     });
   }
@@ -7810,6 +8552,10 @@ function instance15($$self, $$props, $$invalidate) {
     if (event.key === "Enter" && !searching) {
       performSearch();
     }
+  }
+  function loadMoreSearchResults() {
+    if (visibleSearchCount >= searchResults.length) return;
+    $$invalidate(25, visibleSearchCount = Math.min(visibleSearchCount + HADITHS_PER_BATCH2, searchResults.length));
   }
   function getBookRefById(id) {
     return books.find((b) => b.id === id);
@@ -7851,34 +8597,43 @@ function instance15($$self, $$props, $$invalidate) {
   }
   function input_input_handler() {
     query = this.value;
-    $$invalidate(7, query);
+    $$invalidate(8, query);
   }
   function select_change_handler() {
     searchIn = select_value(this);
-    $$invalidate(8, searchIn);
+    $$invalidate(9, searchIn);
   }
   $$self.$$set = ($$props2) => {
-    if ("app" in $$props2) $$invalidate(18, app = $$props2.app);
-    if ("manifestDir" in $$props2) $$invalidate(19, manifestDir = $$props2.manifestDir);
-    if ("settings" in $$props2) $$invalidate(20, settings = $$props2.settings);
+    if ("app" in $$props2) $$invalidate(21, app = $$props2.app);
+    if ("manifestDir" in $$props2) $$invalidate(22, manifestDir = $$props2.manifestDir);
+    if ("settings" in $$props2) $$invalidate(23, settings = $$props2.settings);
   };
   $$self.$$.update = () => {
     if ($$self.$$.dirty[0] & /*settings, manifestDir*/
-    1572864) {
-      $: $$invalidate(0, basePath = getHadithDataPath(settings.hadithDataPath, manifestDir));
+    12582912) {
+      $: $$invalidate(1, basePath = getHadithDataPath(settings.hadithDataPath, manifestDir));
     }
     if ($$self.$$.dirty[0] & /*manifestDir*/
-    524288) {
+    4194304) {
       $: bundledPath = getHadithBasePath(manifestDir);
     }
+    if ($$self.$$.dirty[0] & /*searchResults, visibleSearchCount*/
+    33554433) {
+      $: $$invalidate(12, visibleSearchResults = searchResults.slice(0, visibleSearchCount));
+    }
+    if ($$self.$$.dirty[0] & /*visibleSearchCount, searchResults*/
+    33554433) {
+      $: $$invalidate(11, hasMoreSearchResults = visibleSearchCount < searchResults.length);
+    }
     if ($$self.$$.dirty[0] & /*basePath*/
-    1) {
+    2) {
       $: if (basePath) {
         void refreshBooks();
       }
     }
   };
   return [
+    searchResults,
     basePath,
     books,
     status,
@@ -7889,18 +8644,21 @@ function instance15($$self, $$props, $$invalidate) {
     query,
     searchIn,
     searching,
-    searchResults,
+    hasMoreSearchResults,
+    visibleSearchResults,
     refreshBooks,
     openBook,
     backToBooks,
     performSearch,
     handleKeyDown,
+    loadMoreSearchResults,
     copyHadith,
     insertHadith,
     app,
     manifestDir,
     settings,
     initialize,
+    visibleSearchCount,
     input_input_handler,
     select_change_handler
   ];
@@ -7911,21 +8669,21 @@ var HadithView = class extends SvelteComponent {
     init(
       this,
       options,
-      instance15,
-      create_fragment15,
+      instance16,
+      create_fragment16,
       safe_not_equal,
       {
-        app: 18,
-        manifestDir: 19,
-        settings: 20,
-        initialize: 21
+        app: 21,
+        manifestDir: 22,
+        settings: 23,
+        initialize: 24
       },
       null,
       [-1, -1]
     );
   }
   get initialize() {
-    return this.$$.ctx[21];
+    return this.$$.ctx[24];
   }
 };
 var HadithView_default = HadithView;

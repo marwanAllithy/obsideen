@@ -18,6 +18,7 @@
 	import HadithBookList from "./HadithBookList.svelte";
 	import HadithBookView from "./HadithBookView.svelte";
 	import HadithResult from "./HadithResult.svelte";
+	import LazySentinel from "../../shared/components/LazySentinel.svelte";
 
 	export let app: App;
 	export let manifestDir: string;
@@ -43,6 +44,12 @@
 	}[] = [];
 
 	const MAX_RESULTS = 200;
+	const HADITHS_PER_BATCH = 20;
+
+	let visibleSearchCount = HADITHS_PER_BATCH;
+
+	$: visibleSearchResults = searchResults.slice(0, visibleSearchCount);
+	$: hasMoreSearchResults = visibleSearchCount < searchResults.length;
 
 	export async function initialize() {
 		await refreshBooks();
@@ -108,6 +115,7 @@
 		activeView = "search";
 		searching = true;
 		searchResults = [];
+		visibleSearchCount = HADITHS_PER_BATCH;
 		status = "Searching…";
 		error = "";
 
@@ -144,6 +152,11 @@
 		if (event.key === "Enter" && !searching) {
 			performSearch();
 		}
+	}
+
+	function loadMoreSearchResults() {
+		if (visibleSearchCount >= searchResults.length) return;
+		visibleSearchCount = Math.min(visibleSearchCount + HADITHS_PER_BATCH, searchResults.length);
 	}
 
 	function getBookRefById(id: number): HadithBookRef | undefined {
@@ -245,7 +258,7 @@
 			{:else if searchResults.length === 0}
 				<div class="obsideen-empty">No hadiths matched your search.</div>
 			{:else}
-				{#each searchResults as result (result.hadith.id)}
+				{#each visibleSearchResults as result (result.hadith.id)}
 					<HadithResult
 						hadith={result.hadith}
 						bookRef={result.bookRef}
@@ -254,6 +267,9 @@
 						onInsert={insertHadith}
 					/>
 				{/each}
+				{#if hasMoreSearchResults}
+					<LazySentinel onVisible={loadMoreSearchResults} />
+				{/if}
 			{/if}
 		{/if}
 	</div>

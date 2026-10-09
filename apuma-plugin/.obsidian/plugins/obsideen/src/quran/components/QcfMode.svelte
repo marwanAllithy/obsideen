@@ -4,25 +4,57 @@
 import { toArabicIndicDigits } from "../../shared/utils/arabic";
 import { isCenterAlignedLine } from "../utils/mushaf";
 	import { loadQcfPageData, getQcfFontUrl, getPagesForChapter } from "../data-loader";
+	import LazySentinel from "../../shared/components/LazySentinel.svelte";
+
+	const PAGES_PER_BATCH = 5;
 
 	export let chapter: ChapterInfo | undefined;
 	export let pageCatalog: PageCatalog | null;
 	export let app: App;
 	export let manifestDir: string;
+	export let jumpTargetVerse = 0;
 
 	let qcfPages: QcfPageData[] = [];
 	let loading = false;
 	let error = "";
 	let loadedFonts = new Set<number>();
+	let visiblePageCount = PAGES_PER_BATCH;
+	let lastChapter = 0;
 
 	$: chapterPages = chapter ? getPagesForChapter(pageCatalog, chapter.chapter) : [];
+	$: visibleChapterPages = chapterPages.slice(0, visiblePageCount);
+	$: hasMorePages = visiblePageCount < chapterPages.length;
 
-	$: if (chapter && app && manifestDir) {
-		loadChapterPages();
+	// Reset pagination and cached pages when the chapter changes.
+	$: if (chapter && chapter.chapter !== lastChapter) {
+		lastChapter = chapter.chapter;
+		visiblePageCount = PAGES_PER_BATCH;
+		qcfPages = [];
 	}
 
-	async function loadChapterPages() {
-		if (chapterPages.length === 0) {
+	// Ensure the target verse is rendered when jumping.
+	$: if (jumpTargetVerse > 0 && chapter && chapterPages.length > 0) {
+		const targetInfo = chapter.verses.find((v) => v.verse === jumpTargetVerse);
+		if (targetInfo) {
+			const targetIndex = chapterPages.findIndex((p) => p.page === targetInfo.page);
+			if (targetIndex >= 0) {
+				visiblePageCount = Math.max(visiblePageCount, targetIndex + 1);
+			}
+		}
+	}
+
+	// Load data for the current visible page window.
+	$: if (chapter && app && manifestDir && visibleChapterPages.length > 0) {
+		void loadVisiblePages();
+	}
+
+	function loadMorePages() {
+		if (visiblePageCount >= chapterPages.length || loading) return;
+		visiblePageCount = Math.min(visiblePageCount + PAGES_PER_BATCH, chapterPages.length);
+	}
+
+	async function loadVisiblePages() {
+		if (visibleChapterPages.length === 0) {
 			qcfPages = [];
 			return;
 		}
@@ -31,7 +63,10 @@ import { isCenterAlignedLine } from "../utils/mushaf";
 
 		const chapterNumber = chapter!.chapter;
 		const results = await Promise.all(
-			chapterPages.map(async (pageRef) => {
+			visibleChapterPages.map(async (pageRef) => {
+				const cached = qcfPages.find((p) => p.page === pageRef.page);
+				if (cached) return cached;
+
 				const pageData = await loadQcfPageData(app, manifestDir, pageRef.page);
 				if (!pageData) return null;
 
@@ -53,10 +88,15 @@ import { isCenterAlignedLine } from "../utils/mushaf";
 
 		const failed = results.findIndex((r) => r === null);
 		if (failed >= 0) {
-			error = `Failed to load page ${chapterPages[failed].page} data.`;
-			qcfPages = [];
+			error = `Failed to load page ${visibleChapterPages[failed].page} data.`;
 		} else {
-			qcfPages = results as QcfPageData[];
+			error = "";
+			// Preserve already-loaded pages and append newly loaded ones in page order.
+			const merged = new Map(qcfPages.map((p) => [p.page, p]));
+			for (const page of results as QcfPageData[]) {
+				merged.set(page.page, page);
+			}
+			qcfPages = Array.from(merged.values()).sort((a, b) => a.page - b.page);
 		}
 		loading = false;
 	}
@@ -104,7 +144,7 @@ import { isCenterAlignedLine } from "../utils/mushaf";
 </script>
 
 <div class="obsideen-qcf-page">
-	{#if loading}
+	{#if loading && qcfPages.length === 0}
 		<div class="obsideen-loading">Loading Mushaf layout…</div>
 	{:else if error}
 		<div class="obsideen-empty">{error}</div>
@@ -135,5 +175,8 @@ import { isCenterAlignedLine } from "../utils/mushaf";
 				<div class="obsideen-qcf-page-number">{toArabicIndicDigits(page.page)}</div>
 			</div>
 		{/each}
+		{#if hasMorePages}
+			<LazySentinel onVisible={loadMorePages} disabled={loading} />
+		{/if}
 	{/if}
 </div>

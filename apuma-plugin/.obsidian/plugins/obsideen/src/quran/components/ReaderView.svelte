@@ -24,6 +24,7 @@
 		groupMushafLinesByPage
 	} from "../data-loader";
 	import { formatVersesForInsert } from "../utils/format";
+	import { tick } from "svelte";
 	import Toolbar from "./Toolbar.svelte";
 	import SurahHeader from "./SurahHeader.svelte";
 	import Controls from "./Controls.svelte";
@@ -51,6 +52,7 @@
 	let lineTexts = new Map<string, string[]>();
 	let mushafLineMap = new Map<number, MushafLineData>();
 	let mushafPages = new Map<number, MushafLineData[]>();
+	let jumpTargetVerse = 0;
 
 	$: chapters = quranInfo?.chapters ?? [];
 	$: chapter = chapters.find((c) => c.chapter === currentSurah);
@@ -200,20 +202,36 @@
 		selectedVerses = new Set();
 	}
 
-	function jumpToVerse(num: number) {
+	async function jumpToVerse(num: number) {
 		if (!chapter) return;
 		let target = num;
 		if (target < 1) target = 1;
 		if (target > chapter.verses.length) target = chapter.verses.length;
+
+		// Ask the active reader mode to render the page containing the target verse.
+		jumpTargetVerse = target;
+		await tick();
+
 		const selector = isMoshaf
 			? `.obsideen-moshaf-verse-flow[data-verse="${target}"]`
 			: `.obsideen-verse[data-verse="${target}"]`;
-		const el = versesContainer?.querySelector<HTMLElement>(selector);
+
+		// Give async modes (e.g. QCF) a moment to load data before looking for the element.
+		let el = versesContainer?.querySelector<HTMLElement>(selector);
+		let attempts = 0;
+		while (!el && attempts < 30) {
+			await new Promise((r) => setTimeout(r, 100));
+			el = versesContainer?.querySelector<HTMLElement>(selector);
+			attempts++;
+		}
+
 		if (el) {
 			el.scrollIntoView({ behavior: "smooth", block: "start" });
 			el.classList.add("obsideen-highlight");
-			setTimeout(() => el.classList.remove("obsideen-highlight"), 1500);
+			setTimeout(() => el!.classList.remove("obsideen-highlight"), 1500);
 		}
+
+		jumpTargetVerse = 0;
 	}
 
 	function getSelectedSorted(): number[] {
@@ -292,7 +310,7 @@
 		{#if !chapter}
 			<div class="obsideen-empty">No chapter data.</div>
 		{:else if isQcf}
-			<QcfMode {chapter} {pageCatalog} {app} {manifestDir} />
+			<QcfMode {chapter} {pageCatalog} {app} {manifestDir} {jumpTargetVerse} />
 		{:else if verseTexts.size === 0}
 			<div class="obsideen-loading">Loading verses…</div>
 		{:else if isMoshaf}
@@ -304,6 +322,7 @@
 				{selectedVerses}
 				{mushafPages}
 				onToggleVerse={toggleVerse}
+				{jumpTargetVerse}
 			/>
 		{:else}
 			<TranslationMode
@@ -311,6 +330,7 @@
 				{verseTexts}
 				{primaryMeta}
 				{primaryEdition}
+				{jumpTargetVerse}
 			/>
 		{/if}
 	</div>

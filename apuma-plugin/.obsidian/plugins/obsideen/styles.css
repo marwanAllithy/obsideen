@@ -177,6 +177,20 @@
 	font-size: var(--font-ui-large);
 }
 
+.obsideen-lazy-sentinel {
+	text-align: center;
+	padding: 1.5rem 1rem;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.obsideen-lazy-hint {
+	display: inline-block;
+	padding: 0.35rem 0.75rem;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+}
+
 /* Translation mode verse */
 .obsideen-verse {
 	position: relative;
