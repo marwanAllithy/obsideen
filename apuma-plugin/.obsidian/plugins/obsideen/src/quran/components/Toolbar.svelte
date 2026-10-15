@@ -3,7 +3,7 @@
 
 	export let chapters: ChapterInfo[];
 	export let currentSurah: number;
-	export let readerMode: "moshaf" | "translation" | "qcf";
+	export let readerMode: "translation" | "qcf";
 	export let onChangeSurah: (surah: number) => void;
 	export let onJumpToVerse: (verse: number) => void;
 	export let onToggleMode: () => void;
@@ -55,12 +55,10 @@
 	<button class="obsideen-nav-btn" on:click={handleJump}>Go</button>
 
 	<button class="obsideen-nav-btn" on:click={onToggleMode}>
-		{#if readerMode === "moshaf"}
-			QCF layout
-		{:else if readerMode === "qcf"}
+		{#if readerMode === "qcf"}
 			With translation
 		{:else}
-			Moshaf only
+			QCF layout
 		{/if}
 	</button>
 </div>

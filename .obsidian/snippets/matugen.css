@@ -1,0 +1,183 @@
+/* Matugen Obsidian Dynamic Colors Snippet
+ * Place output in: <vault>/.obsidian/snippets/matugen.css
+ * Then enable it in: Settings → Appearance → CSS Snippets
+ */
+
+:root {
+  --file-line-width: 850px; 
+}
+
+/* 1. Editor & Preview Global Text Stack */
+.markdown-source-view, .markdown-rendered {
+  /* This creates a clean fallback: Latin text uses Maple Mono, Arabic uses Noto Naskh */
+  font-family: 'Maple Mono', 'Noto Naskh Arabic', sans-serif !important;
+  font-weight: 400; 
+}
+
+/* 2. FORCE MAPLE MONO STRICTLY FOR CODE / MONOSPACE BLOCKS */
+.cm-codeblock, .markdown-rendered code, pre, code {
+  font-family: 'Maple Mono', monospace !important;
+  font-variant-ligatures: normal !important; /* Enables beautiful programming ligatures */
+}
+
+/* Headings weight handling remains identical */
+.cm-header-1, h1 { font-weight: 700; }
+.cm-header-2, h2 { font-weight: 600; }
+
+.theme-dark, .theme-light {
+
+    /* ── Material You RGB helpers ──────────────────────────── */
+    --mat-bg-rgb:             23, 19, 11;
+    --mat-surface-rgb:        23, 19, 11;
+    --mat-on-surface-rgb:     235, 225, 212;
+    --mat-primary-rgb:        235, 193, 108;
+    --mat-on-primary-rgb:     64, 45, 0;
+
+    /* ── Core Backgrounds ──────────────────────────────────── */
+    --background-primary:           #17130b;
+    --background-primary-alt:       #17130b;
+    --background-secondary:         #1f1b13;
+    --background-secondary-alt:     #241f17;
+
+    /* ── Titlebar ──────────────────────────────────────────── */
+    --titlebar-background:          #17130b;
+    --titlebar-background-focused:  #1f1b13;
+    --titlebar-text-color:          #ebe1d4;
+
+    /* ── Borders & Dividers ────────────────────────────────── */
+    --background-modifier-border:         #4d4639;
+    --background-modifier-border-focus:   #9a8f80;
+    --background-modifier-border-hover:   #9a8f80;
+
+    /* ── Text Colors ───────────────────────────────────────── */
+    --text-normal:      #ebe1d4;
+    --text-muted:       #d1c5b4;
+    --text-faint:       #9a8f80;
+    --text-on-accent:   #402d00;
+    --text-selection:   rgba(235, 193, 108, 0.25);
+
+    /* ── Accent & Interactive ──────────────────────────────── */
+    --interactive-accent:           #ebc16c;
+    --interactive-accent-hover:     #5c4200;
+    --interactive-accent-rgb:       235, 193, 108;
+    --text-accent:                  #ebc16c;
+    --text-accent-hover:            #5c4200;
+
+    /* ── Hover & Active Modifiers ──────────────────────────── */
+    --background-modifier-hover:          rgba(var(--mat-on-surface-rgb), 0.06);
+    --background-modifier-active-hover:   rgba(var(--mat-primary-rgb), 0.15);
+    --background-modifier-success:        #344d30;
+    --background-modifier-error:          #93000a;
+    --background-modifier-error-hover:    #ffb4ab;
+
+    /* ── Obsidian Color Scale (--color-base-XX) ────────────── */
+    --color-base-00:    #17130b;
+    --color-base-05:    #17130b;
+    --color-base-10:    #120e07;
+    --color-base-20:    #1f1b13;
+    --color-base-25:    #241f17;
+    --color-base-30:    #2e2921;
+    --color-base-35:    #39342b;
+    --color-base-40:    #4d4639;
+    --color-base-50:    #9a8f80;
+    --color-base-60:    #d1c5b4;
+    --color-base-70:    #ebe1d4;
+    --color-base-100:   #ebe1d4;
+
+    /* ── Semantic Colors ───────────────────────────────────── */
+    --color-red:        #ffb4ab;
+    --color-orange:     #b1cfa8;
+    --color-yellow:     #d9c4a0;
+    --color-green:      #344d30;
+    --color-cyan:       #53452a;
+    --color-blue:       #ebc16c;
+    --color-purple:     #d9c4a0;
+    --color-pink:       #b1cfa8;
+
+    /* ── Headings ──────────────────────────────────────────── */
+    --h1-color:     #ebc16c;
+    --h2-color:     #ebc16c;
+    --h3-color:     #d9c4a0;
+    --h4-color:     #b1cfa8;
+    --h5-color:     #d1c5b4;
+    --h6-color:     #9a8f80;
+
+    /* ── Links ─────────────────────────────────────────────── */
+    --link-color:           #ebc16c;
+    --link-color-hover:     #ffdea2;
+    --link-external-color:  #b1cfa8;
+    --link-unresolved-color: #9a8f80;
+
+    /* ── Tags ──────────────────────────────────────────────── */
+    --tag-color:            #ffdea2;
+    --tag-background:       #5c4200;
+    --tag-border-color:     #ebc16c;
+    --tag-color-hover:      #402d00;
+    --tag-background-hover: #ebc16c;
+
+    /* ── Checkboxes ────────────────────────────────────────── */
+    --checkbox-color:           #ebc16c;
+    --checkbox-color-hover:     #5c4200;
+    --checkbox-border-color:    #9a8f80;
+    --checkbox-marker-color:    #402d00;
+
+    /* ── Code Blocks ───────────────────────────────────────── */
+    --code-background:  #1f1b13;
+    --code-normal:      #ebe1d4;
+    --code-comment:     #9a8f80;
+    --code-function:    #ebc16c;
+    --code-important:   #ffb4ab;
+    --code-keyword:     #d9c4a0;
+    --code-operator:    #b1cfa8;
+    --code-property:    #d1c5b4;
+    --code-punctuation: #4d4639;
+    --code-string:      #b1cfa8;
+    --code-tag:         #ffb4ab;
+    --code-value:       #d9c4a0;
+
+    /* ── Scrollbar ─────────────────────────────────────────── */
+    --scrollbar-thumb-bg:           rgba(var(--mat-on-surface-rgb), 0.12);
+    --scrollbar-active-thumb-bg:    rgba(var(--mat-on-surface-rgb), 0.25);
+    --scrollbar-bg:                 transparent;
+
+    /* ── Inputs ────────────────────────────────────────────── */
+    --input-shadow: none;
+    --input-shadow-hover: 0 0 0 2px #9a8f80;
+
+    /* ── Graph View ────────────────────────────────────────── */
+    --graph-node:           #ebc16c;
+    --graph-node-unresolved: #9a8f80;
+    --graph-node-focused:   #ffdea2;
+    --graph-node-tag:       #d9c4a0;
+    --graph-node-attachment: #b1cfa8;
+    --graph-line:           #4d4639;
+    --graph-background:     #17130b;
+
+}
+
+/* ── Active line highlight ─────────────────────────────────── */
+.cm-active {
+    background-color: rgba(var(--mat-on-surface-rgb), 0.03) !important;
+}
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--background-secondary);
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 6px);
+  padding: 4px 28px 4px 8px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 14px;
+}
+
+select:hover {
+  border-color: var(--interactive-accent);
+}
+
+select option {
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+}

@@ -1,16 +1,16 @@
 import type { App, DataAdapter } from "obsidian";
 import type { HadithBookFile, HadithBookRef, Hadith } from "../shared/types";
 import { readJsonFile } from "../shared/utils/file";
+import {
+	normalizeSearchText as normalizeSharedSearchText,
+	matchesSearchText,
+	toLatinDigits
+} from "../shared/utils/search";
 
 const HADITH_BOOK_CATEGORIES = ["the_9_books", "other_books", "forties"];
 
 export function getHadithBasePath(manifestDir: string): string {
 	return `${manifestDir}/data/hadith/by_book`;
-}
-
-export function getHadithDataPath(settingsPath: string, manifestDir: string): string {
-	const path = settingsPath || getHadithBasePath(manifestDir);
-	return path.replace(/\/+$/, "");
 }
 
 async function listDir(
@@ -31,9 +31,7 @@ function parseBookFileName(fileName: string): { slug: string; ext: string } | nu
 
 export interface DiscoverResult {
 	books: HadithBookRef[];
-	effectivePath?: string;
 	error?: string;
-	usedFallback?: boolean;
 }
 
 async function loadBooksManifest(
@@ -49,7 +47,7 @@ async function tryDiscoverHadithBooks(
 ): Promise<DiscoverResult> {
 	const manifest = await loadBooksManifest(app, basePath);
 	if (manifest && manifest.length > 0) {
-		return { books: manifest, effectivePath: basePath };
+		return { books: manifest };
 	}
 
 	const refs: HadithBookRef[] = [];
@@ -85,42 +83,14 @@ async function tryDiscoverHadithBooks(
 	}
 
 	refs.sort((a, b) => a.id - b.id);
-	return { books: refs, effectivePath: basePath };
+	return { books: refs };
 }
 
 export async function discoverHadithBooks(
 	app: App,
-	basePath: string,
 	manifestDir: string
 ): Promise<DiscoverResult> {
-	const configured = await tryDiscoverHadithBooks(app, basePath);
-	if (!configured.error && configured.books.length > 0) {
-		return configured;
-	}
-
-	const bundledPath = getHadithBasePath(manifestDir);
-	if (basePath === bundledPath) {
-		return configured;
-	}
-
-	const fallback = await tryDiscoverHadithBooks(app, bundledPath);
-	if (!fallback.error && fallback.books.length > 0) {
-		return {
-			books: fallback.books,
-			effectivePath: bundledPath,
-			error: configured.error
-				? `${configured.error}\nFalling back to bundled data: ${bundledPath}`
-				: `Falling back to bundled data: ${bundledPath}`,
-			usedFallback: true
-		};
-	}
-
-	return {
-		books: [],
-		error: configured.error
-			? `${configured.error}\nBundled data also unavailable: ${fallback.error}`
-			: `Bundled data also unavailable: ${fallback.error}`
-	};
+	return tryDiscoverHadithBooks(app, getHadithBasePath(manifestDir));
 }
 
 export async function loadHadithBook(
@@ -133,12 +103,7 @@ export async function loadHadithBook(
 }
 
 export function normalizeSearchText(text: string): string {
-	return text
-		.toLowerCase()
-		.replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-		.replace(/[\u0623\u0625\u0622]/g, "\u0627")
-		.replace(/[\u0649]/g, "\u064A")
-		.replace(/[\u0629]/g, "\u0647");
+	return normalizeSharedSearchText(text);
 }
 
 export function matchesHadith(
@@ -148,24 +113,21 @@ export function matchesHadith(
 ): boolean {
 	if (!query.trim()) return true;
 	const trimmed = query.trim();
-	const normalizedQuery = normalizeSearchText(trimmed);
 
 	// Allow searching by hadith number (idInBook).
-	const asNumber = parseInt(trimmed, 10);
-	if (!isNaN(asNumber) && hadith.idInBook === asNumber) return true;
+	const asNumber = Number(toLatinDigits(trimmed));
+	if (Number.isInteger(asNumber) && hadith.idInBook === asNumber) return true;
 
+	const fields: string[] = [];
 	if (searchIn === "english" || searchIn === "both") {
-		const haystack = normalizeSearchText(
-			`${hadith.english.narrator} ${hadith.english.text}`
-		);
-		if (haystack.includes(normalizedQuery)) return true;
+		fields.push(hadith.english.narrator, hadith.english.text);
 	}
 
 	if (searchIn === "arabic" || searchIn === "both") {
-		if (normalizeSearchText(hadith.arabic).includes(normalizedQuery)) return true;
+		fields.push(hadith.arabic);
 	}
 
-	return false;
+	return matchesSearchText(trimmed, ...fields);
 }
 
 export function formatHadithForInsert(

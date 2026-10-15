@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { App } from "obsidian";
 	import type { ChapterInfo, PageCatalog, QcfPageData, QuranWord } from "../../shared/types";
-import { toArabicIndicDigits } from "../../shared/utils/arabic";
-import { isCenterAlignedLine } from "../utils/mushaf";
+	import { toArabicIndicDigits } from "../../shared/utils/arabic";
+	import { isCenterAlignedLine } from "../utils/qcf-layout";
 	import { loadQcfPageData, getQcfFontUrl, getPagesForChapter } from "../data-loader";
 	import LazySentinel from "../../shared/components/LazySentinel.svelte";
 
@@ -13,6 +13,8 @@ import { isCenterAlignedLine } from "../utils/mushaf";
 	export let app: App;
 	export let manifestDir: string;
 	export let jumpTargetVerse = 0;
+	export let selectedVerses: Set<number>;
+	export let onToggleVerse: (verse: number) => void;
 
 	let qcfPages: QcfPageData[] = [];
 	let loading = false;
@@ -73,13 +75,13 @@ import { isCenterAlignedLine } from "../utils/mushaf";
 				const fontUrl = getQcfFontUrl(app, manifestDir, pageRef.page);
 				injectQcfFontStyle(pageRef.page, fontUrl);
 
-			const filteredLines = pageData.lines.map((line) => ({
-				lineNumber: line.lineNumber,
-				words: line.words.filter(
-					(w) => parseInt(w.verse_key.split(":")[0], 10) === chapterNumber
-				),
-				isPartial: isCenterAlignedLine(pageRef.page, line.lineNumber)
-			}));
+				const filteredLines = pageData.lines.map((line) => ({
+					lineNumber: line.lineNumber,
+					words: line.words.filter(
+						(w) => parseInt(w.verse_key.split(":")[0], 10) === chapterNumber
+					),
+					isPartial: isCenterAlignedLine(pageRef.page, line.lineNumber)
+				}));
 
 				await loadQcfFont(pageRef.page);
 				return { page: pageRef.page, lines: filteredLines };
@@ -141,11 +143,26 @@ import { isCenterAlignedLine } from "../utils/mushaf";
 	function isMarker(word: QuranWord): boolean {
 		return word.char_type_name === "end";
 	}
+
+	function verseNumber(word: QuranWord): number | undefined {
+		const [chapterNumber, verse] = word.verse_key.split(":").map(Number);
+		return chapterNumber === chapter?.chapter ? verse : undefined;
+	}
+
+	function isVerseSelected(word: QuranWord): boolean {
+		const verse = verseNumber(word);
+		return verse !== undefined && selectedVerses.has(verse);
+	}
+
+	function toggleWordVerse(word: QuranWord) {
+		const verse = verseNumber(word);
+		if (verse !== undefined) onToggleVerse(verse);
+	}
 </script>
 
 <div class="obsideen-qcf-page">
 	{#if loading && qcfPages.length === 0}
-		<div class="obsideen-loading">Loading Mushaf layout…</div>
+		<div class="obsideen-loading">Loading QCF layout…</div>
 	{:else if error}
 		<div class="obsideen-empty">{error}</div>
 	{:else if qcfPages.length === 0}
@@ -164,7 +181,10 @@ import { isCenterAlignedLine } from "../utils/mushaf";
 								<span
 									class="obsideen-qcf-word"
 									class:marker={isMarker(word)}
-									style="font-family: '{fontFamily(page.page)}', var(--obsideen-font-moshaf);"
+									class:selected={isVerseSelected(word)}
+									data-verse={verseNumber(word)}
+									style="font-family: '{fontFamily(page.page)}', var(--obsideen-font-arabic);"
+									on:click|stopPropagation={() => toggleWordVerse(word)}
 								>
 									{wordDisplay(word, page.page)}
 								</span>

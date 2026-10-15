@@ -39,6 +39,11 @@ export class ObsideenQuranView extends ItemView {
 		return "book-open";
 	}
 
+	updateSettings(settings: ReaderSettings): void {
+		this.settings = settings;
+		this.component?.$set({ settings });
+	}
+
 	async onOpen(): Promise<void> {
 		this.containerEl.empty();
 
@@ -78,5 +83,13 @@ export class ObsideenQuranView extends ItemView {
 			return;
 		}
 		await this.component.copySelectedVerses();
+	}
+
+	async openVerse(chapter: number, verse: number): Promise<void> {
+		if (!this.component) {
+			new Notice("Reader is not ready.");
+			return;
+		}
+		await this.component.openVerse(chapter, verse);
 	}
 }

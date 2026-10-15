@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { App, Notice } from "obsidian";
+	import { Notice, TFile, type App } from "obsidian";
 	import type {
 		Hadith,
 		HadithBookRef,
@@ -12,7 +12,6 @@
 		loadHadithBook,
 		matchesHadith,
 		formatHadithForInsert,
-		getHadithDataPath,
 		getHadithBasePath
 	} from "../loader";
 	import HadithBookList from "./HadithBookList.svelte";
@@ -24,8 +23,7 @@
 	export let manifestDir: string;
 	export let settings: ReaderSettings;
 
-	$: basePath = getHadithDataPath(settings.hadithDataPath, manifestDir);
-	$: bundledPath = getHadithBasePath(manifestDir);
+	$: basePath = getHadithBasePath(manifestDir);
 
 	let books: HadithBookRef[] = [];
 	let status = "";
@@ -55,7 +53,7 @@
 		await refreshBooks();
 	}
 
-	// Reload books when the configured data path changes.
+	// Load books from the bundled collection.
 	$: if (basePath) {
 		void refreshBooks();
 	}
@@ -63,19 +61,14 @@
 	async function refreshBooks() {
 		status = "Loading books…";
 		error = "";
-		const result = await discoverHadithBooks(app, basePath, manifestDir);
+		const result = await discoverHadithBooks(app, manifestDir);
 		books = result.books;
-		if (result.effectivePath) {
-			basePath = result.effectivePath;
-		}
 		if (result.error) {
 			error = result.error;
-			status = result.usedFallback
-				? `Loaded ${books.length} book${books.length === 1 ? "" : "s"} from bundled data.`
-				: "";
+			status = "";
 		} else if (books.length === 0) {
 			status = "";
-			error = `No hadith books found at ${basePath}. Using bundled path: ${bundledPath}. You can override it in settings.`;
+			error = "No hadith books found in the bundled collection.";
 		} else {
 			status = `Loaded ${books.length} book${books.length === 1 ? "" : "s"}.`;
 		}
@@ -199,6 +192,87 @@
 			new Notice("Hadith appended to active note.");
 		}
 	}
+
+	function getSafeBookFolder(ref: HadithBookRef): string {
+		return ref.fileName.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || `book-${ref.id}`;
+	}
+
+	async function ensureVaultFolder(folderPath: string) {
+		let currentPath = "";
+		for (const segment of folderPath.split("/")) {
+			currentPath = currentPath ? `${currentPath}/${segment}` : segment;
+			if (!app.vault.getAbstractFileByPath(currentPath)) {
+				await app.vault.createFolder(currentPath);
+			}
+		}
+	}
+
+	function makeHadithNote(hadith: Hadith, ref: HadithBookRef, chapter?: HadithChapter): string {
+		const reference = `${ref.englishTitle} — Hadith ${hadith.idInBook}`;
+		const chapterName = chapter?.english || chapter?.arabic;
+		const details = [
+			`**Collection:** ${ref.englishTitle}`,
+			`**Reference:** Hadith ${hadith.idInBook}`,
+			chapterName ? `**Chapter:** ${chapterName}` : "",
+			hadith.english.narrator ? `**Narrator:** ${hadith.english.narrator}` : ""
+		].filter(Boolean);
+
+		return [
+			`# ${reference}`,
+			"",
+			...details,
+			"",
+			"## Arabic",
+			"",
+			hadith.arabic,
+			"",
+			"## English",
+			"",
+			hadith.english.text,
+			"",
+			"## Personal notes",
+			"",
+			"**Reflection:**",
+			"",
+			"**Questions:**",
+			"",
+			"**Further study:**",
+			""
+		].join("\n");
+	}
+
+	async function createHadithNote(hadith: Hadith) {
+		const ref = getBookRefById(hadith.bookId);
+		if (!ref) {
+			new Notice("Could not find the hadith book for this note.");
+			return;
+		}
+
+		const folderPath = `obsideen/hadith/${getSafeBookFolder(ref)}/${hadith.idInBook}`;
+		const notePath = `${folderPath}/Hadith ${hadith.idInBook}.md`;
+		try {
+			const existing = app.vault.getAbstractFileByPath(notePath);
+			if (existing) {
+				if (existing instanceof TFile) {
+					await app.workspace.getLeaf(false).openFile(existing);
+					new Notice("Hadith note already exists; opened it.");
+					return;
+				}
+				throw new Error(`A folder already exists at ${notePath}.`);
+			}
+
+			await ensureVaultFolder(folderPath);
+			const file = await app.vault.create(
+				notePath,
+				makeHadithNote(hadith, ref, getChapterForHadith(hadith))
+			);
+			await app.workspace.getLeaf(false).openFile(file);
+			new Notice(`Created hadith note: ${ref.englishTitle} ${hadith.idInBook}.`);
+		} catch (e) {
+			const message = e instanceof Error ? e.message : String(e);
+			new Notice(`Could not create hadith note: ${message}`);
+		}
+	}
 </script>
 
 <div class="obsideen-hadith-search">
@@ -237,7 +311,6 @@
 	{#if error}
 		<div class="obsideen-hadith-error">
 			<div>{error}</div>
-			<div class="obsideen-hadith-path">Resolved path: {basePath}</div>
 		</div>
 	{/if}
 
@@ -251,6 +324,7 @@
 				onBack={backToBooks}
 				onCopy={copyHadith}
 				onInsert={insertHadith}
+				onCreateNote={createHadithNote}
 			/>
 		{:else if activeView === "search"}
 			{#if searching}
@@ -265,6 +339,7 @@
 						chapter={result.chapter}
 						onCopy={copyHadith}
 						onInsert={insertHadith}
+						onCreateNote={createHadithNote}
 					/>
 				{/each}
 				{#if hasMoreSearchResults}

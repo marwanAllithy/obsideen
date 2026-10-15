@@ -36,9 +36,49 @@
               "icon": "book-open",
               "title": "Obsideen Quran Reader"
             }
+          },
+          {
+            "id": "73d4b8e74dfe4ca6",
+            "type": "leaf",
+            "state": {
+              "type": "obsideen-salah-times",
+              "state": {},
+              "icon": "clock",
+              "title": "Salah Times & Tracker"
+            }
+          },
+          {
+            "id": "7d5c1d5a1f9ccd0c",
+            "type": "leaf",
+            "state": {
+              "type": "obsideen-omni-search",
+              "state": {},
+              "icon": "search",
+              "title": "Obsideen Omni Search"
+            }
+          },
+          {
+            "id": "fe2174fea6693403",
+            "type": "leaf",
+            "state": {
+              "type": "obsideen-daily-adkar",
+              "state": {},
+              "icon": "sun",
+              "title": "Obsideen Daily Adkar"
+            }
+          },
+          {
+            "id": "1da4b5c58ce1fa68",
+            "type": "leaf",
+            "state": {
+              "type": "obsideen-dashboard",
+              "state": {},
+              "icon": "home",
+              "title": "Obsideen Dashboard"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 6
       }
     ],
     "direction": "vertical"
@@ -100,8 +140,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200,
-    "collapsed": true
+    "width": 200
   },
   "right": {
     "id": "5b9a13e5acc2195b",
@@ -136,7 +175,6 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Untitled.base",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -196,6 +234,10 @@
   },
   "left-ribbon": {
     "hiddenItems": {
+      "obsideen:Open Obsideen Dashboard": false,
+      "obsideen:Open Obsideen Daily Adkar": false,
+      "obsideen:Open Salah Times & Tracker": false,
+      "obsideen:Search Quran and Hadith": false,
       "switcher:Open quick switcher": false,
       "graph:Open graph view": false,
       "canvas:Create new canvas": false,
@@ -207,8 +249,18 @@
       "obsideen:Open Obsideen Hadith Library": false
     }
   },
-  "active": "14dd7bbde8a3e816",
+  "active": "fe2174fea6693403",
   "lastOpenFiles": [
+    "obsideen/hadith/bukhari/1/Hadith 1.md",
+    "obsideen/quran/1-the-opening/1/Quran 1-1.md",
+    "obsideen/quran/1-the-opening/1",
+    "obsideen/quran/1-the-opening",
+    "obsideen/quran",
+    "obsideen/hadith/bukhari/1",
+    "obsideen/hadith/bukhari",
+    "obsideen/hadith",
+    "obsideen",
+    "AGENTS.md",
     "Untitled.md",
     "Welcome.md",
     "Untitled.base"

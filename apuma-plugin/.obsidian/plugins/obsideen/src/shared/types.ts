@@ -73,25 +73,31 @@ export interface VerseText {
 	secondary?: string;
 }
 
-export interface MushafLineSegment {
-	text: string;
-	verse: number;
-	isEnd: boolean;
-}
-
-export interface MushafLineData {
-	lineNumber: number;
-	pageNumber: number;
-	segments: MushafLineSegment[];
-}
-
 export interface ReaderSettings {
-	externalDataPath: string;
 	primaryEdition: string;
 	secondaryEdition: string;
+	tafsirLanguage: string;
+	tafsirSlug: string;
 	insertFormat: 'quote' | 'plain';
-	readerMode: 'moshaf' | 'translation' | 'qcf';
-	hadithDataPath: string;
+	readerMode: 'translation' | 'qcf';
+	salahCity: string;
+	salahCountry: string;
+	salahMethod: number;
+	salahTracker: SalahTracker;
+	salahTimesCache: Record<string, CachedSalahTimes>;
+}
+
+export type SalahPrayer = "Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
+
+export type SalahTracker = Record<string, Partial<Record<SalahPrayer, boolean>>>;
+
+export interface CachedSalahTimes {
+	timings: Record<SalahPrayer, string>;
+	dateKey: string;
+	dateLabel: string;
+	timezone: string;
+	hijriDate: string;
+	cachedAt: number;
 }
 
 export interface QuranWord {

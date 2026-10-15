@@ -10,6 +10,8 @@
 	export let primaryMeta: EditionMeta | undefined;
 	export let primaryEdition: string;
 	export let jumpTargetVerse = 0;
+	export let onOpenTafsir: (verse: number) => void;
+	export let onCreateNote: (verse: number) => void;
 
 	let visiblePageCount = PAGES_PER_BATCH;
 	let lastChapter = 0;
@@ -69,6 +71,8 @@
 					{primaryMeta}
 					{primaryEdition}
 					showTranslation={true}
+					{onOpenTafsir}
+					{onCreateNote}
 				/>
 			{/if}
 		{/each}

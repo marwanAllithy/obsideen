@@ -1,13 +1,11 @@
 <script lang="ts">
-	import type { App, Notice } from "obsidian";
+	import { Notice, TFile, type App } from "obsidian";
 	import type {
 		QuranInfo,
 		EditionsCatalog,
 		ChapterInfo,
 		VerseText,
 		ReaderSettings,
-		EditionMeta,
-		MushafLineData,
 		PageCatalog
 	} from "../../shared/types";
 	import {
@@ -17,20 +15,17 @@
 		loadTranslation,
 		buildVerseMap,
 		getEditionMeta,
-		listEditions,
-		isArabicEdition,
-		loadLineByLineText,
-		buildMushafLineMap,
-		groupMushafLinesByPage
+		listEditions
 	} from "../data-loader";
 	import { formatVersesForInsert } from "../utils/format";
 	import { tick } from "svelte";
 	import Toolbar from "./Toolbar.svelte";
 	import SurahHeader from "./SurahHeader.svelte";
 	import Controls from "./Controls.svelte";
-	import MoshafMode from "./MoshafMode.svelte";
 	import TranslationMode from "./TranslationMode.svelte";
 	import QcfMode from "./QcfMode.svelte";
+	import { TafsirModal } from "../TafsirModal";
+	import { DEFAULT_TAFSIR_SLUG } from "../tafsir-loader";
 
 	export let app: App;
 	export let manifestDir: string;
@@ -43,15 +38,12 @@
 	let currentSurah = 1;
 	let primaryEdition = settings.primaryEdition;
 	let secondaryEdition = settings.secondaryEdition;
-	let readerMode: "moshaf" | "translation" | "qcf" = settings.readerMode;
+	let readerMode: "translation" | "qcf" = settings.readerMode;
 	let primaryMap = new Map<string, string>();
 	let secondaryMap = new Map<string, string>();
 	let selectedVerses = new Set<number>();
 	let verseTexts = new Map<number, VerseText>();
 	let versesContainer: HTMLDivElement;
-	let lineTexts = new Map<string, string[]>();
-	let mushafLineMap = new Map<number, MushafLineData>();
-	let mushafPages = new Map<number, MushafLineData[]>();
 	let jumpTargetVerse = 0;
 
 	$: chapters = quranInfo?.chapters ?? [];
@@ -59,33 +51,13 @@
 	$: editions = listEditions(catalog);
 	$: primaryMeta = getEditionMeta(catalog, primaryEdition);
 	$: secondaryMeta = getEditionMeta(catalog, secondaryEdition);
-	$: isMoshaf = readerMode === "moshaf";
 	$: isQcf = readerMode === "qcf";
-
-	$: {
-		verseTexts = buildVerseTexts(chapter, primaryMap, secondaryMap);
-		mushafLineMap = buildMushafLineMapForChapter(chapter, verseTexts, lineTexts.get(primaryEdition));
-		mushafPages = groupMushafLinesByPage(mushafLineMap);
+	$: if (settings.secondaryEdition && settings.secondaryEdition !== secondaryEdition) {
+		secondaryEdition = settings.secondaryEdition;
+		void loadSecondaryEdition(secondaryEdition);
 	}
 
-	function buildMushafLineMapForChapter(
-		chapter: ChapterInfo | undefined,
-		vTexts: Map<number, VerseText>,
-		editionLineTexts: string[] | undefined
-	): Map<number, MushafLineData> {
-		if (!chapter || !editionLineTexts || editionLineTexts.length === 0) {
-			return new Map();
-		}
-		// Line-by-line mushaf layout is only meaningful for Arabic editions.
-		if (!isArabicEdition(primaryMeta, primaryEdition)) {
-			return new Map();
-		}
-		const primaryOnly = new Map<number, string>();
-		for (const [verse, texts] of vTexts) {
-			if (texts.primary) primaryOnly.set(verse, texts.primary);
-		}
-		return buildMushafLineMap(chapter, primaryOnly, editionLineTexts);
-	}
+	$: verseTexts = buildVerseTexts(chapter, primaryMap, secondaryMap);
 
 	function buildVerseTexts(
 		chapter: ChapterInfo | undefined,
@@ -116,29 +88,20 @@
 	}
 
 	async function loadEditions() {
+		const secondaryName = secondaryEdition;
 		const primaryData = await loadTranslation(
 			app,
 			manifestDir,
-			settings.externalDataPath,
 			primaryEdition
 		);
 		const secondaryData = await loadTranslation(
 			app,
 			manifestDir,
-			settings.externalDataPath,
-			secondaryEdition
+			secondaryName
 		);
 		primaryMap = buildVerseMap(primaryData);
-		secondaryMap = buildVerseMap(secondaryData);
-		await ensureLineByLineLoaded(primaryEdition);
-	}
-
-	async function ensureLineByLineLoaded(name: string) {
-		if (lineTexts.has(name)) return;
-		const texts = await loadLineByLineText(app, manifestDir, settings.externalDataPath, name);
-		if (texts) {
-			lineTexts = new Map(lineTexts);
-			lineTexts.set(name, texts);
+		if (secondaryName === secondaryEdition) {
+			secondaryMap = buildVerseMap(secondaryData);
 		}
 	}
 
@@ -156,28 +119,129 @@
 		primaryEdition = name;
 		settings = { ...settings, primaryEdition: name };
 		onSettingsChange(settings);
-		const [data] = await Promise.all([
-			loadTranslation(app, manifestDir, settings.externalDataPath, name),
-			ensureLineByLineLoaded(name)
-		]);
+		const data = await loadTranslation(app, manifestDir, name);
 		primaryMap = buildVerseMap(data);
 	}
 
 	async function handleSecondaryChange(name: string) {
+		if (name === secondaryEdition) return;
 		secondaryEdition = name;
 		settings = { ...settings, secondaryEdition: name };
 		onSettingsChange(settings);
-		const data = await loadTranslation(app, manifestDir, settings.externalDataPath, name);
+		await loadSecondaryEdition(name);
+	}
+
+	async function loadSecondaryEdition(name: string) {
+		const data = await loadTranslation(app, manifestDir, name);
+		if (name !== secondaryEdition) return;
 		secondaryMap = buildVerseMap(data);
 	}
 
+	function openTafsir(verseNumber: number) {
+		if (!chapter) return;
+		const verse = chapter.verses.find((item) => item.verse === verseNumber);
+		if (!verse) return;
+		const text = verseTexts.get(verseNumber)?.primary ?? "";
+		new TafsirModal(
+			app,
+			chapter,
+			verse,
+			text,
+			manifestDir,
+			settings.tafsirLanguage ?? "arabic",
+			settings.tafsirSlug ?? DEFAULT_TAFSIR_SLUG,
+			(language: string, tafsirSlug: string) => {
+				settings = { ...settings, tafsirLanguage: language, tafsirSlug };
+				onSettingsChange(settings);
+			}
+		).open();
+	}
+
+	function getSafeSurahFolder(chapter: ChapterInfo): string {
+		const name = chapter.englishname
+			.toLocaleLowerCase()
+			.replace(/[^a-z0-9_-]+/g, "-")
+			.replace(/^-+|-+$/g, "");
+		return `${chapter.chapter}-${name || `surah-${chapter.chapter}`}`;
+	}
+
+	async function ensureVaultFolder(folderPath: string) {
+		let currentPath = "";
+		for (const segment of folderPath.split("/")) {
+			currentPath = currentPath ? `${currentPath}/${segment}` : segment;
+			if (!app.vault.getAbstractFileByPath(currentPath)) {
+				await app.vault.createFolder(currentPath);
+			}
+		}
+	}
+
+	function makeVerseNote(verseNumber: number): string {
+		if (!chapter) return "";
+		const text = verseTexts.get(verseNumber);
+		const reference = `${chapter.chapter}:${verseNumber}`;
+		const lines = [
+			`# Quran ${reference} — ${chapter.englishname}`,
+			"",
+			`**Surah:** ${chapter.englishname} (${chapter.arabicname})`,
+			`**Reference:** Quran ${reference}`
+		];
+		if (text?.primary) {
+			lines.push("", `## Verse (${primaryMeta?.author || primaryEdition})`, "", text.primary);
+		}
+
+		if (text?.secondary) {
+			lines.push(
+				"",
+				`## Translation (${secondaryMeta?.author || secondaryEdition})`,
+				"",
+				text.secondary
+			);
+		}
+
+		lines.push(
+			"",
+			"## Personal notes",
+			"",
+			"**Reflection:**",
+			"",
+			"**Questions:**",
+			"",
+			"**Further study:**",
+			""
+		);
+		return lines.join("\n");
+	}
+
+	async function createVerseNote(verseNumber: number) {
+		if (!chapter) return;
+		const folderPath = `obsideen/quran/${getSafeSurahFolder(chapter)}/${verseNumber}`;
+		const notePath = `${folderPath}/Quran ${chapter.chapter}-${verseNumber}.md`;
+		try {
+			const existing = app.vault.getAbstractFileByPath(notePath);
+			if (existing) {
+				if (existing instanceof TFile) {
+					await app.workspace.getLeaf(false).openFile(existing);
+					new Notice("Verse note already exists; opened it.");
+					return;
+				}
+				throw new Error(`A folder already exists at ${notePath}.`);
+			}
+
+			await ensureVaultFolder(folderPath);
+			const file = await app.vault.create(notePath, makeVerseNote(verseNumber));
+			await app.workspace.getLeaf(false).openFile(file);
+			new Notice(`Created Quran verse note: ${chapter.chapter}:${verseNumber}.`);
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			new Notice(`Could not create verse note: ${message}`);
+		}
+	}
+
 	function toggleMode() {
-		if (readerMode === "moshaf") {
-			readerMode = "qcf";
-		} else if (readerMode === "qcf") {
+		if (readerMode === "qcf") {
 			readerMode = "translation";
 		} else {
-			readerMode = "moshaf";
+			readerMode = "qcf";
 		}
 		settings = { ...settings, readerMode };
 		onSettingsChange(settings);
@@ -190,18 +254,6 @@
 		selectedVerses = next;
 	}
 
-	function selectAll() {
-		const next = new Set<number>();
-		if (chapter) {
-			for (const v of chapter.verses) next.add(v.verse);
-		}
-		selectedVerses = next;
-	}
-
-	function clearSelection() {
-		selectedVerses = new Set();
-	}
-
 	async function jumpToVerse(num: number) {
 		if (!chapter) return;
 		let target = num;
@@ -212,8 +264,8 @@
 		jumpTargetVerse = target;
 		await tick();
 
-		const selector = isMoshaf
-			? `.obsideen-moshaf-verse-flow[data-verse="${target}"]`
+		const selector = isQcf
+			? `.obsideen-qcf-word[data-verse="${target}"]`
 			: `.obsideen-verse[data-verse="${target}"]`;
 
 		// Give async modes (e.g. QCF) a moment to load data before looking for the element.
@@ -232,6 +284,16 @@
 		}
 
 		jumpTargetVerse = 0;
+	}
+
+	export async function openVerse(chapterNumber: number, verseNumber: number) {
+		if (!chapters.some((item) => item.chapter === chapterNumber)) return;
+		if (currentSurah !== chapterNumber) {
+			currentSurah = chapterNumber;
+			selectedVerses = new Set();
+			await tick();
+		}
+		await jumpToVerse(verseNumber);
 	}
 
 	function getSelectedSorted(): number[] {
@@ -284,7 +346,7 @@
 	}
 </script>
 
-<div class="obsideen-reader" class:obsideen-moshaf={isMoshaf || isQcf}>
+<div class="obsideen-reader" class:obsideen-qcf-mode={isQcf}>
 	<Toolbar
 		{chapters}
 		{currentSurah}
@@ -310,20 +372,17 @@
 		{#if !chapter}
 			<div class="obsideen-empty">No chapter data.</div>
 		{:else if isQcf}
-			<QcfMode {chapter} {pageCatalog} {app} {manifestDir} {jumpTargetVerse} />
+			<QcfMode
+				{chapter}
+				{pageCatalog}
+				{app}
+				{manifestDir}
+				{jumpTargetVerse}
+				{selectedVerses}
+				onToggleVerse={toggleVerse}
+			/>
 		{:else if verseTexts.size === 0}
 			<div class="obsideen-loading">Loading verses…</div>
-		{:else if isMoshaf}
-			<MoshafMode
-				{chapter}
-				{verseTexts}
-				{primaryMeta}
-				{primaryEdition}
-				{selectedVerses}
-				{mushafPages}
-				onToggleVerse={toggleVerse}
-				{jumpTargetVerse}
-			/>
 		{:else}
 			<TranslationMode
 				{chapter}
@@ -331,6 +390,8 @@
 				{primaryMeta}
 				{primaryEdition}
 				{jumpTargetVerse}
+				onOpenTafsir={openTafsir}
+				onCreateNote={createVerseNote}
 			/>
 		{/if}
 	</div>
