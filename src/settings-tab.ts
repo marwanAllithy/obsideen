@@ -29,6 +29,8 @@ const SALAH_METHODS = [
 	{ id: 5, label: "Egyptian General Authority" }
 ];
 
+const KOFI_URL = "https://ko-fi.com/marwanthewebdev";
+
 export class ObsideenSettingTab extends PluginSettingTab {
 	private settings: ReaderSettings;
 	private salahCityDraft = "";
@@ -67,6 +69,7 @@ export class ObsideenSettingTab extends PluginSettingTab {
 		this.displaySalahSettings(containerEl);
 		this.displayHadithSettings(containerEl);
 		this.displayAdkarSettings(containerEl);
+		this.displaySupportSettings(containerEl);
 	}
 
 	private displayQuranSettings(containerEl: HTMLElement): void {
@@ -199,6 +202,18 @@ export class ObsideenSettingTab extends PluginSettingTab {
 		containerEl.createEl("p", {
 			text: "Daily Adkar uses its bundled collection and does not need additional configuration."
 		});
+	}
+
+	private displaySupportSettings(containerEl: HTMLElement): void {
+		new Setting(containerEl)
+			.setName("Support Obsideen")
+			.setDesc("Enjoying Obsideen? Support its continued development on Ko-fi.")
+			.addButton((button) =>
+				button
+					.setButtonText("Support us on Ko-fi")
+					.setCta()
+					.onClick(() => window.open(KOFI_URL, "_blank", "noopener,noreferrer"))
+			);
 	}
 
 	private async saveSettings(changes: Partial<ReaderSettings>): Promise<void> {
