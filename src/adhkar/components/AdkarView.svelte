@@ -33,7 +33,7 @@
 
 <div class="obsideen-adkar">
 	<header class="obsideen-adkar-header">
-		<div class="obsideen-adkar-eyebrow">OBsideen · DAILY WORSHIP</div>
+		<div class="obsideen-adkar-eyebrow">Obsideen · DAILY WORSHIP</div>
 		<h1>Daily Adkar</h1>
 		<p>Browse the remembrances for the day, evening, and night.</p>
 	</header>

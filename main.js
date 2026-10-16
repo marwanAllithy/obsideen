@@ -9740,7 +9740,7 @@ function create_fragment14(ctx) {
     c() {
       div1 = element("div");
       header = element("header");
-      header.innerHTML = `<div class="obsideen-adkar-eyebrow">OBsideen \xB7 DAILY WORSHIP</div> <h1>Daily Adkar</h1> <p>Browse the remembrances for the day, evening, and night.</p>`;
+      header.innerHTML = `<div class="obsideen-adkar-eyebrow">Obsideen \xB7 DAILY WORSHIP</div> <h1>Daily Adkar</h1> <p>Browse the remembrances for the day, evening, and night.</p>`;
       t5 = space();
       if_block.c();
       attr(header, "class", "obsideen-adkar-header");
