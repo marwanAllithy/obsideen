@@ -1,4 +1,4 @@
-import { Plugin, type WorkspaceLeaf, Notice } from "obsidian";
+import { Plugin, type ItemView, type WorkspaceLeaf, Notice } from "obsidian";
 import type { ReaderSettings } from "./shared/types";
 import { DEFAULT_SETTINGS, mergeSettings } from "./settings";
 import { ObsideenSettingTab } from "./settings-tab";
@@ -21,6 +21,9 @@ import {
 	VIEW_TYPE_OBSIDEEN_DASHBOARD,
 	type DashboardAction
 } from "./dashboard/view";
+import { ResourceInstallerModal } from "./resources/installer-modal";
+import { areResourcesInstalled, installResourcePacks } from "./resources/resource-manager";
+import { ResourceLockedView } from "./resources/locked-view";
 import {
 	buildVerseMap,
 	getEditionMeta,
@@ -38,49 +41,77 @@ import {
 
 export default class ObsideenPlugin extends Plugin {
 	settings: ReaderSettings = DEFAULT_SETTINGS;
+	private resourcesReady = false;
+	private resourceInstallerOpen = false;
+	private applicationFeaturesRegistered = false;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
+		const pluginDir = this.getPluginDir();
+		this.resourcesReady = await areResourcesInstalled(this.app, pluginDir, this.manifest.version);
+		this.registerResourceGatedViews();
+		this.addRibbonIcon("download", "Install Obsideen offline resources", () => {
+			this.openResourceInstaller();
+		});
+		this.addCommand({
+			id: "obsideen-install-offline-resources",
+			name: "Obsideen: Install offline resources",
+			callback: () => this.openResourceInstaller()
+		});
 
-		this.injectArabicFontFaces();
+		if (!this.resourcesReady) {
+			this.app.workspace.onLayoutReady(() => this.openResourceInstaller());
+			return;
+		}
 
-		this.registerView(VIEW_TYPE_OBSIDEEN, (leaf: WorkspaceLeaf) =>
-			createObsideenView(
-				leaf,
-				this.app,
-				this.manifest.dir,
-				this.settings,
-				this.saveSettings.bind(this)
-			)
+		this.registerApplicationFeatures();
+	}
+
+	private registerResourceGatedViews(): void {
+		this.registerResourceGatedView(VIEW_TYPE_OBSIDEEN, "Quran Reader", (leaf) =>
+			createObsideenView(leaf, this.app, this.getPluginDir(), this.settings, this.saveSettings.bind(this))
 		);
-
-		this.registerView(VIEW_TYPE_OBSIDEEN_DASHBOARD, (leaf: WorkspaceLeaf) =>
+		this.registerResourceGatedView(VIEW_TYPE_OBSIDEEN_DASHBOARD, "Dashboard", (leaf) =>
 			createObsideenDashboardView(leaf, (action) => {
 				void this.openDashboardAction(action);
 			})
 		);
-
-		this.registerView(VIEW_TYPE_OBSIDEEN_HADITH, (leaf: WorkspaceLeaf) =>
-			createObsideenHadithView(leaf, this.app, this.manifest.dir, this.settings)
+		this.registerResourceGatedView(VIEW_TYPE_OBSIDEEN_HADITH, "Hadith Library", (leaf) =>
+			createObsideenHadithView(leaf, this.app, this.getPluginDir(), this.settings)
 		);
-
-		this.registerView(VIEW_TYPE_OBSIDEEN_ADKAR, (leaf: WorkspaceLeaf) =>
-			createObsideenAdkarView(leaf, this.app, this.manifest.dir)
+		this.registerResourceGatedView(VIEW_TYPE_OBSIDEEN_ADKAR, "Daily Adkar", (leaf) =>
+			createObsideenAdkarView(leaf, this.app, this.getPluginDir())
 		);
-
-		this.registerView(VIEW_TYPE_OBSIDEEN_OMNI_SEARCH, (leaf: WorkspaceLeaf) =>
+		this.registerResourceGatedView(VIEW_TYPE_OBSIDEEN_OMNI_SEARCH, "Quran and Hadith Search", (leaf) =>
 			createObsideenOmniSearchView(
 				leaf,
 				this.app,
-				this.manifest.dir,
+				this.getPluginDir(),
 				this.settings,
 				(chapter, verse) => this.openQuranVerse(chapter, verse)
 			)
 		);
-
-		this.registerView(VIEW_TYPE_OBSIDEEN_SALAH, (leaf: WorkspaceLeaf) =>
+		this.registerResourceGatedView(VIEW_TYPE_OBSIDEEN_SALAH, "Salah Times", (leaf) =>
 			createObsideenSalahView(leaf, this.settings, this.saveSettings.bind(this))
 		);
+	}
+
+	private registerResourceGatedView(
+		type: string,
+		featureName: string,
+		createView: (leaf: WorkspaceLeaf) => ItemView
+	): void {
+		this.registerView(type, (leaf) =>
+			this.resourcesReady
+				? createView(leaf)
+				: new ResourceLockedView(leaf, type, featureName, () => this.openResourceInstaller())
+		);
+	}
+
+	private registerApplicationFeatures(): void {
+		if (this.applicationFeaturesRegistered || !this.resourcesReady) return;
+		this.applicationFeaturesRegistered = true;
+		this.injectArabicFontFaces();
 
 		this.addRibbonIcon("home", "Open Obsideen Dashboard", () => {
 			this.activateDashboard();
@@ -184,8 +215,46 @@ export default class ObsideenPlugin extends Plugin {
 		);
 	}
 
+	private openResourceInstaller(): void {
+		if (this.resourceInstallerOpen) return;
+		this.resourceInstallerOpen = true;
+		new ResourceInstallerModal(
+			this.app,
+			this.resourcesReady,
+			(onStatus) => installResourcePacks(this.app, this.getPluginDir(), this.manifest.version, onStatus),
+			() => this.unlockApplication(),
+			() => {
+				this.resourceInstallerOpen = false;
+			}
+		).open();
+	}
+
+	private async unlockApplication(): Promise<void> {
+		this.resourcesReady = true;
+		this.registerApplicationFeatures();
+
+		for (const type of [
+			VIEW_TYPE_OBSIDEEN,
+			VIEW_TYPE_OBSIDEEN_DASHBOARD,
+			VIEW_TYPE_OBSIDEEN_HADITH,
+			VIEW_TYPE_OBSIDEEN_ADKAR,
+			VIEW_TYPE_OBSIDEEN_OMNI_SEARCH,
+			VIEW_TYPE_OBSIDEEN_SALAH
+		]) {
+			this.app.workspace.getLeavesOfType(type).forEach((leaf) => leaf.detach());
+		}
+
+		await this.activateDashboard();
+	}
+
 	async loadSettings(): Promise<void> {
 		this.settings = mergeSettings(await this.loadData());
+	}
+
+	private getPluginDir(): string {
+		const pluginDir = this.manifest.dir;
+		if (!pluginDir) throw new Error("Plugin directory could not be found.");
+		return pluginDir;
 	}
 
 	async saveSettings(settings: ReaderSettings): Promise<void> {
@@ -204,7 +273,7 @@ export default class ObsideenPlugin extends Plugin {
 
 	private injectArabicFontFaces(): void {
 		const adapter = this.app.vault.adapter;
-		const fontDir = `${this.manifest.dir}/fonts/`;
+		const fontDir = `${this.getPluginDir()}/fonts/`;
 
 		function fontUrl(file: string): string {
 			const path = `${fontDir}${file}`;
@@ -363,7 +432,7 @@ export default class ObsideenPlugin extends Plugin {
 		}
 
 		try {
-			const manifestDir = this.manifest.dir;
+			const manifestDir = this.getPluginDir();
 			if (!manifestDir) throw new Error("Plugin data directory could not be found.");
 
 			const [quranInfo, catalog] = await Promise.all([
@@ -414,7 +483,7 @@ export default class ObsideenPlugin extends Plugin {
 		}
 
 		try {
-			const manifestDir = this.manifest.dir;
+			const manifestDir = this.getPluginDir();
 			if (!manifestDir) throw new Error("Plugin data directory could not be found.");
 
 			const result = await discoverHadithBooks(this.app, manifestDir);

@@ -30,4 +30,4 @@ The build uses esbuild and esbuild-svelte to generate the CommonJS bundle `main.
 
 ## Distribution note
 
-BRAT installs the standard release files (`manifest.json`, `main.js`, and `styles.css`). This plugin also reads files from `data/` and `fonts/`; a BRAT release must provide those runtime resources through an installation mechanism BRAT supports before it can be considered a complete BRAT distribution.
+BRAT and the Community Plugin Store install the standard release files (`manifest.json`, `main.js`, and `styles.css`) only. This plugin's setup gate downloads the data and font packs from public GitHub Release assets. Run `npm run package:resources`, then attach both generated ZIPs to a release whose tag matches `manifest.json`'s version. Keep each pack's embedded `resource-pack.json` and all upstream notices intact.

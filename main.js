@@ -30,7 +30,7 @@ __export(main_exports, {
   default: () => ObsideenPlugin
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian16 = require("obsidian");
+var import_obsidian19 = require("obsidian");
 
 // src/settings.ts
 var DEFAULT_SETTINGS = {
@@ -47,7 +47,7 @@ var DEFAULT_SETTINGS = {
   salahTimesCache: {}
 };
 function mergeSettings(saved) {
-  var _a, _b, _c;
+  var _a2, _b2, _c;
   saved = saved != null ? saved : {};
   const bundledSettings = { ...saved };
   delete bundledSettings.externalDataPath;
@@ -62,11 +62,11 @@ function mergeSettings(saved) {
       "eng-mustafakhattaba",
       "eng-abdullahyusufal",
       "eng-abdelhaleem"
-    ].includes((_a = saved.secondaryEdition) != null ? _a : "") ? saved.secondaryEdition : DEFAULT_SETTINGS.secondaryEdition,
+    ].includes((_a2 = saved.secondaryEdition) != null ? _a2 : "") ? saved.secondaryEdition : DEFAULT_SETTINGS.secondaryEdition,
     tafsirLanguage: "arabic",
     tafsirSlug: saved.tafsirSlug === "ar-tafseer-al-saddi" ? saved.tafsirSlug : DEFAULT_SETTINGS.tafsirSlug,
     readerMode: savedReaderMode === "moshaf" || savedReaderMode === "qcf" ? "qcf" : savedReaderMode === "translation" ? "translation" : DEFAULT_SETTINGS.readerMode,
-    salahTracker: (_b = saved.salahTracker) != null ? _b : {},
+    salahTracker: (_b2 = saved.salahTracker) != null ? _b2 : {},
     salahTimesCache: (_c = saved.salahTimesCache) != null ? _c : {}
   };
 }
@@ -78,7 +78,7 @@ var import_obsidian2 = require("obsidian");
 var import_obsidian = require("obsidian");
 var SALAH_PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 async function findCityFromCoordinates(latitude, longitude) {
-  var _a, _b, _c, _d, _e, _f;
+  var _a2, _b2, _c, _d, _e, _f;
   const url = new URL("https://nominatim.openstreetmap.org/reverse");
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("addressdetails", "1");
@@ -101,7 +101,7 @@ async function findCityFromCoordinates(latitude, longitude) {
     throw new Error("The location service returned an unreadable response.");
   }
   const address = result.address;
-  const city = (_f = (_e = (_d = (_c = (_b = (_a = address == null ? void 0 : address.city) != null ? _a : address == null ? void 0 : address.town) != null ? _b : address == null ? void 0 : address.village) != null ? _c : address == null ? void 0 : address.municipality) != null ? _d : address == null ? void 0 : address.hamlet) != null ? _e : address == null ? void 0 : address.city_district) != null ? _f : address == null ? void 0 : address.suburb;
+  const city = (_f = (_e = (_d = (_c = (_b2 = (_a2 = address == null ? void 0 : address.city) != null ? _a2 : address == null ? void 0 : address.town) != null ? _b2 : address == null ? void 0 : address.village) != null ? _c : address == null ? void 0 : address.municipality) != null ? _d : address == null ? void 0 : address.hamlet) != null ? _e : address == null ? void 0 : address.city_district) != null ? _f : address == null ? void 0 : address.suburb;
   const country = address == null ? void 0 : address.country;
   if (!city || !country) {
     throw new Error("Could not identify a city for your location. You can enter it manually instead.");
@@ -109,7 +109,7 @@ async function findCityFromCoordinates(latitude, longitude) {
   return { city, country };
 }
 async function loadSalahTimes(city, country, method) {
-  var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
+  var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j, _k;
   const url = new URL("https://api.aladhan.com/v1/timingsByCity");
   url.searchParams.set("city", city);
   url.searchParams.set("country", country);
@@ -124,7 +124,7 @@ async function loadSalahTimes(city, country, method) {
   } catch (e) {
     throw new Error("AlAdhan returned an unreadable response.");
   }
-  if (result.code !== 200 || !((_a = result.data) == null ? void 0 : _a.timings)) {
+  if (result.code !== 200 || !((_a2 = result.data) == null ? void 0 : _a2.timings)) {
     throw new Error(result.status || "AlAdhan could not find prayer times for that location.");
   }
   const timings = {};
@@ -135,7 +135,7 @@ async function loadSalahTimes(city, country, method) {
     }
     timings[prayer] = value;
   }
-  const gregorianDate = (_d = (_c = (_b = result.data.date) == null ? void 0 : _b.gregorian) == null ? void 0 : _c.date) != null ? _d : "";
+  const gregorianDate = (_d = (_c = (_b2 = result.data.date) == null ? void 0 : _b2.gregorian) == null ? void 0 : _c.date) != null ? _d : "";
   const dateKey = toDateKey(gregorianDate);
   const weekday = (_g = (_f = (_e = result.data.date) == null ? void 0 : _e.gregorian) == null ? void 0 : _f.weekday) == null ? void 0 : _g.en;
   const hijri = (_h = result.data.date) == null ? void 0 : _h.hijri;
@@ -297,7 +297,7 @@ var ObsideenSettingTab = class extends import_obsidian2.PluginSettingTab {
     }
   }
   async detectSalahLocation(button) {
-    var _a, _b;
+    var _a2, _b2;
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       new import_obsidian2.Notice("Location is unavailable here. Enter a city and country manually.");
       return;
@@ -317,8 +317,8 @@ var ObsideenSettingTab = class extends import_obsidian2.PluginSettingTab {
       );
       this.salahCityDraft = location.city;
       this.salahCountryDraft = location.country;
-      (_a = this.cityInput) == null ? void 0 : _a.setValue(location.city);
-      (_b = this.countryInput) == null ? void 0 : _b.setValue(location.country);
+      (_a2 = this.cityInput) == null ? void 0 : _a2.setValue(location.city);
+      (_b2 = this.countryInput) == null ? void 0 : _b2.setValue(location.country);
       await this.saveSettings({
         salahCity: location.city,
         salahCountry: location.country,
@@ -409,12 +409,12 @@ var ResizeObserverSingleton = class _ResizeObserverSingleton {
    * @private
    */
   _getObserver() {
-    var _a;
-    return (_a = this._observer) != null ? _a : this._observer = new ResizeObserver((entries) => {
-      var _a2;
+    var _a2;
+    return (_a2 = this._observer) != null ? _a2 : this._observer = new ResizeObserver((entries) => {
+      var _a3;
       for (const entry of entries) {
         _ResizeObserverSingleton.entries.set(entry.target, entry);
-        (_a2 = this._listeners.get(entry.target)) == null ? void 0 : _a2(entry);
+        (_a3 = this._listeners.get(entry.target)) == null ? void 0 : _a3(entry);
       }
     });
   }
@@ -1015,11 +1015,11 @@ if (typeof HTMLElement === "function") {
     // We don't need this when working within Svelte code, but for compatibility of people using this outside of Svelte
     // and setting attributes through setAttribute etc, this is helpful
     attributeChangedCallback(attr2, _oldValue, newValue) {
-      var _a;
+      var _a2;
       if (this.$$r) return;
       attr2 = this.$$g_p(attr2);
       this.$$d[attr2] = get_custom_element_value(attr2, newValue, this.$$p_d, "toProp");
-      (_a = this.$$c) == null ? void 0 : _a.$set({ [attr2]: this.$$d[attr2] });
+      (_a2 = this.$$c) == null ? void 0 : _a2.$set({ [attr2]: this.$$d[attr2] });
     }
     disconnectedCallback() {
       this.$$cn = false;
@@ -1038,8 +1038,8 @@ if (typeof HTMLElement === "function") {
   };
 }
 function get_custom_element_value(prop, value, props_definition, transform) {
-  var _a;
-  const type = (_a = props_definition[prop]) == null ? void 0 : _a.type;
+  var _a2;
+  const type = (_a2 = props_definition[prop]) == null ? void 0 : _a2.type;
   value = type === "Boolean" && typeof value !== "boolean" ? value != null : value;
   if (!transform || !props_definition[prop]) {
     return value;
@@ -1245,8 +1245,8 @@ function getQcfFontUrl(app, manifestDir, pageNumber) {
 var ARABIC_INDIC_DIGITS = ["\u0660", "\u0661", "\u0662", "\u0663", "\u0664", "\u0665", "\u0666", "\u0667", "\u0668", "\u0669"];
 function toArabicIndicDigits(num) {
   return String(num).split("").map((digit) => {
-    var _a;
-    return (_a = ARABIC_INDIC_DIGITS[parseInt(digit, 10)]) != null ? _a : digit;
+    var _a2;
+    return (_a2 = ARABIC_INDIC_DIGITS[parseInt(digit, 10)]) != null ? _a2 : digit;
   }).join("");
 }
 
@@ -3266,7 +3266,7 @@ function instance7($$self, $$props, $$invalidate) {
   let visibleEndIndex;
   let visibleVerses;
   let hasMorePages;
-  var _a;
+  var _a2;
   let { chapter } = $$props;
   let { verseTexts } = $$props;
   let { primaryMeta } = $$props;
@@ -3319,7 +3319,7 @@ function instance7($$self, $$props, $$invalidate) {
     }
     if ($$self.$$.dirty & /*pageEndIndices, visiblePageCount, totalPages, _a, chapter*/
     27649) {
-      $: $$invalidate(15, visibleEndIndex = $$invalidate(10, _a = pageEndIndices[Math.min(visiblePageCount, totalPages) - 1]) !== null && _a !== void 0 ? _a : chapter ? chapter.verses.length : 0);
+      $: $$invalidate(15, visibleEndIndex = $$invalidate(10, _a2 = pageEndIndices[Math.min(visiblePageCount, totalPages) - 1]) !== null && _a2 !== void 0 ? _a2 : chapter ? chapter.verses.length : 0);
     }
     if ($$self.$$.dirty & /*chapter, visibleEndIndex*/
     32769) {
@@ -3341,7 +3341,7 @@ function instance7($$self, $$props, $$invalidate) {
     visibleVerses,
     loadMorePages,
     jumpTargetVerse,
-    _a,
+    _a2,
     visiblePageCount,
     lastChapter,
     totalPages,
@@ -4213,14 +4213,14 @@ function parseEditions(data) {
   return data.filter(
     (item) => typeof (item == null ? void 0 : item.slug) === "string" && typeof (item == null ? void 0 : item.name) === "string" && typeof (item == null ? void 0 : item.language_name) === "string"
   ).map((item) => {
-    var _a, _b;
+    var _a2, _b2;
     return {
       name: item.name,
       slug: item.slug,
       language: item.language_name.trim().toLocaleLowerCase(),
       languageLabel: item.language_name.trim(),
-      author: (_a = item.author_name) != null ? _a : "",
-      source: (_b = item.source) != null ? _b : ""
+      author: (_a2 = item.author_name) != null ? _a2 : "",
+      source: (_b2 = item.source) != null ? _b2 : ""
     };
   });
 }
@@ -4257,10 +4257,10 @@ function getTafsirLanguages(editions) {
   }).sort((a, b) => a.id === "arabic" ? -1 : b.id === "arabic" ? 1 : a.label.localeCompare(b.label));
 }
 function getPreferredTafsir(editions, language, preferredSlug) {
-  var _a, _b, _c;
+  var _a2, _b2, _c;
   const languageEditions = editions.filter((edition) => edition.language === language);
   if (languageEditions.length === 0) return void 0;
-  return (_c = (_b = (_a = languageEditions.find((edition) => edition.slug === preferredSlug)) != null ? _a : language === "arabic" ? languageEditions.find((edition) => edition.slug === DEFAULT_TAFSIR_SLUG) : void 0) != null ? _b : languageEditions.find((edition) => /saadi|saddi/i.test(`${edition.name} ${edition.author}`))) != null ? _c : languageEditions[0];
+  return (_c = (_b2 = (_a2 = languageEditions.find((edition) => edition.slug === preferredSlug)) != null ? _a2 : language === "arabic" ? languageEditions.find((edition) => edition.slug === DEFAULT_TAFSIR_SLUG) : void 0) != null ? _b2 : languageEditions.find((edition) => /saadi|saddi/i.test(`${edition.name} ${edition.author}`))) != null ? _c : languageEditions[0];
 }
 function extractTafsirText(data, verse) {
   if (!data || typeof data !== "object") return null;
@@ -4349,9 +4349,9 @@ var TafsirModal = class extends import_obsidian3.Modal {
     this.tafsirContentEl = null;
   }
   getTitle() {
-    var _a;
+    var _a2;
     const selected = this.editions.find((edition) => edition.slug === this.tafsirSlug);
-    const tafsirName = (_a = selected == null ? void 0 : selected.name) != null ? _a : "Tafsir";
+    const tafsirName = (_a2 = selected == null ? void 0 : selected.name) != null ? _a2 : "Tafsir";
     return `${tafsirName} \xB7 ${this.chapter.englishname} ${this.chapter.chapter}:${this.verse.verse}`;
   }
   async loadCatalog() {
@@ -4420,11 +4420,11 @@ var TafsirModal = class extends import_obsidian3.Modal {
     void this.loadContent();
   }
   updateDirection() {
-    var _a, _b;
-    const direction = (_a = getTafsirLanguages(this.editions).find(
+    var _a2, _b2;
+    const direction = (_a2 = getTafsirLanguages(this.editions).find(
       (language) => language.id === this.language
-    )) == null ? void 0 : _a.direction;
-    if (direction) (_b = this.tafsirContentEl) == null ? void 0 : _b.setAttr("dir", direction);
+    )) == null ? void 0 : _a2.direction;
+    if (direction) (_b2 = this.tafsirContentEl) == null ? void 0 : _b2.setAttr("dir", direction);
   }
   setMessage(message) {
     if (!this.tafsirContentEl) return;
@@ -4941,7 +4941,7 @@ function instance9($$self, $$props, $$invalidate) {
   let primaryMeta;
   let secondaryMeta;
   let isQcf;
-  var _a;
+  var _a2;
   let { app } = $$props;
   let { manifestDir } = $$props;
   let { settings } = $$props;
@@ -5005,10 +5005,10 @@ function instance9($$self, $$props, $$invalidate) {
   }
   function changeSurah(surah) {
     return __awaiter(this, void 0, void 0, function* () {
-      const max = chapters.length;
+      const max2 = chapters.length;
       let next = surah;
       if (next < 1) next = 1;
-      if (next > max) next = max;
+      if (next > max2) next = max2;
       if (next === currentSurah) return;
       $$invalidate(2, currentSurah = next);
       $$invalidate(9, selectedVerses = /* @__PURE__ */ new Set());
@@ -5040,11 +5040,11 @@ function instance9($$self, $$props, $$invalidate) {
     });
   }
   function openTafsir(verseNumber) {
-    var _a2, _b, _c, _d;
+    var _a3, _b2, _c, _d;
     if (!chapter) return;
     const verse = chapter.verses.find((item) => item.verse === verseNumber);
     if (!verse) return;
-    const text2 = (_b = (_a2 = verseTexts.get(verseNumber)) === null || _a2 === void 0 ? void 0 : _a2.primary) !== null && _b !== void 0 ? _b : "";
+    const text2 = (_b2 = (_a3 = verseTexts.get(verseNumber)) === null || _a3 === void 0 ? void 0 : _a3.primary) !== null && _b2 !== void 0 ? _b2 : "";
     new TafsirModal(
       app,
       chapter,
@@ -5197,7 +5197,7 @@ function instance9($$self, $$props, $$invalidate) {
   }
   function insertSelectedVerses() {
     return __awaiter(this, void 0, void 0, function* () {
-      var _a2;
+      var _a3;
       const text2 = buildInsertText();
       if (!text2) {
         new import_obsidian4.Notice("No verses selected.");
@@ -5208,7 +5208,7 @@ function instance9($$self, $$props, $$invalidate) {
         new import_obsidian4.Notice("No active note to insert into.");
         return;
       }
-      const editor = (_a2 = app.workspace.activeEditor) === null || _a2 === void 0 ? void 0 : _a2.editor;
+      const editor = (_a3 = app.workspace.activeEditor) === null || _a3 === void 0 ? void 0 : _a3.editor;
       if (editor) {
         editor.replaceSelection(text2);
         new import_obsidian4.Notice("Verses inserted into active note.");
@@ -5235,7 +5235,7 @@ function instance9($$self, $$props, $$invalidate) {
     if ($$self.$$.dirty[0] & /*_a*/
     1073741824 | $$self.$$.dirty[1] & /*quranInfo*/
     1) {
-      $: $$invalidate(7, chapters = $$invalidate(30, _a = quranInfo === null || quranInfo === void 0 ? void 0 : quranInfo.chapters) !== null && _a !== void 0 ? _a : []);
+      $: $$invalidate(7, chapters = $$invalidate(30, _a2 = quranInfo === null || quranInfo === void 0 ? void 0 : quranInfo.chapters) !== null && _a2 !== void 0 ? _a2 : []);
     }
     if ($$self.$$.dirty[0] & /*chapters, currentSurah*/
     132) {
@@ -5303,7 +5303,7 @@ function instance9($$self, $$props, $$invalidate) {
     openVerse,
     copySelectedVerses,
     insertSelectedVerses,
-    _a,
+    _a2,
     quranInfo,
     catalog,
     primaryMap,
@@ -5373,9 +5373,9 @@ var ObsideenQuranView = class extends import_obsidian5.ItemView {
     return "book-open";
   }
   updateSettings(settings) {
-    var _a;
+    var _a2;
     this.settings = settings;
-    (_a = this.component) == null ? void 0 : _a.$set({ settings });
+    (_a2 = this.component) == null ? void 0 : _a2.$set({ settings });
   }
   async onOpen() {
     this.containerEl.empty();
@@ -5394,8 +5394,8 @@ var ObsideenQuranView = class extends import_obsidian5.ItemView {
     await this.component.initialize();
   }
   onClose() {
-    var _a;
-    (_a = this.component) == null ? void 0 : _a.$destroy();
+    var _a2;
+    (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
     return Promise.resolve();
   }
@@ -6854,7 +6854,7 @@ function create_else_block_3(ctx) {
   };
 }
 function create_if_block_5(ctx) {
-  var _a;
+  var _a2;
   let div0;
   let t0;
   let t1_value = (
@@ -6879,7 +6879,7 @@ function create_if_block_5(ctx) {
   let t7;
   let if_block = (
     /*selectedSection*/
-    ((_a = ctx[11].chapter) == null ? void 0 : _a.arabic) && /*selectedSection*/
+    ((_a2 = ctx[11].chapter) == null ? void 0 : _a2.arabic) && /*selectedSection*/
     ctx[11].chapter.english && create_if_block_6(ctx)
   );
   return {
@@ -6912,7 +6912,7 @@ function create_if_block_5(ctx) {
       append(div1, t7);
     },
     p(ctx2, dirty) {
-      var _a2;
+      var _a3;
       if (dirty & /*selectedSection*/
       2048 && t1_value !== (t1_value = /*selectedSection*/
       ctx2[11].ordinal + "")) set_data(t1, t1_value);
@@ -6923,7 +6923,7 @@ function create_if_block_5(ctx) {
       ) + "")) set_data(t3, t3_value);
       if (
         /*selectedSection*/
-        ((_a2 = ctx2[11].chapter) == null ? void 0 : _a2.arabic) && /*selectedSection*/
+        ((_a3 = ctx2[11].chapter) == null ? void 0 : _a3.arabic) && /*selectedSection*/
         ctx2[11].chapter.english
       ) {
         if (if_block) {
@@ -7258,7 +7258,7 @@ function create_if_block_35(ctx) {
   };
 }
 function create_each_block_13(key_1, ctx) {
-  var _a;
+  var _a2;
   let first;
   let hadithresult;
   let current;
@@ -7274,7 +7274,7 @@ function create_each_block_13(key_1, ctx) {
       ),
       chapter: (
         /*selectedSection*/
-        (_a = ctx[11]) == null ? void 0 : _a.chapter
+        (_a2 = ctx[11]) == null ? void 0 : _a2.chapter
       ),
       showChapter: false,
       onCopy: (
@@ -7305,7 +7305,7 @@ function create_each_block_13(key_1, ctx) {
       current = true;
     },
     p(new_ctx, dirty) {
-      var _a2;
+      var _a3;
       ctx = new_ctx;
       const hadithresult_changes = {};
       if (dirty & /*visibleHadiths*/
@@ -7316,7 +7316,7 @@ function create_each_block_13(key_1, ctx) {
       ctx[0];
       if (dirty & /*selectedSection*/
       2048) hadithresult_changes.chapter = /*selectedSection*/
-      (_a2 = ctx[11]) == null ? void 0 : _a2.chapter;
+      (_a3 = ctx[11]) == null ? void 0 : _a3.chapter;
       if (dirty & /*onCopy*/
       4) hadithresult_changes.onCopy = /*onCopy*/
       ctx[2];
@@ -7480,7 +7480,7 @@ function create_if_block_26(ctx) {
   };
 }
 function create_each_block7(key_1, ctx) {
-  var _a;
+  var _a2;
   let button;
   let div0;
   let span0;
@@ -7511,7 +7511,7 @@ function create_each_block7(key_1, ctx) {
   let dispose;
   let if_block = (
     /*section*/
-    ((_a = ctx[21].chapter) == null ? void 0 : _a.arabic) && /*section*/
+    ((_a2 = ctx[21].chapter) == null ? void 0 : _a2.arabic) && /*section*/
     ctx[21].chapter.english && create_if_block_26(ctx)
   );
   function click_handler() {
@@ -7572,7 +7572,7 @@ function create_each_block7(key_1, ctx) {
       }
     },
     p(new_ctx, dirty) {
-      var _a2;
+      var _a3;
       ctx = new_ctx;
       if (dirty & /*sections*/
       256 && t1_value !== (t1_value = /*section*/
@@ -7587,7 +7587,7 @@ function create_each_block7(key_1, ctx) {
       ) + "")) set_data(t6, t6_value);
       if (
         /*section*/
-        ((_a2 = ctx[21].chapter) == null ? void 0 : _a2.arabic) && /*section*/
+        ((_a3 = ctx[21].chapter) == null ? void 0 : _a3.arabic) && /*section*/
         ctx[21].chapter.english
       ) {
         if (if_block) {
@@ -7772,8 +7772,8 @@ function create_fragment12(ctx) {
 }
 var HADITHS_PER_BATCH = 20;
 function sectionTitle(section) {
-  var _a, _b;
-  return ((_a = section.chapter) === null || _a === void 0 ? void 0 : _a.english) || ((_b = section.chapter) === null || _b === void 0 ? void 0 : _b.arabic) || `Book ${section.ordinal}`;
+  var _a2, _b2;
+  return ((_a2 = section.chapter) === null || _a2 === void 0 ? void 0 : _a2.english) || ((_b2 = section.chapter) === null || _b2 === void 0 ? void 0 : _b2.arabic) || `Book ${section.ordinal}`;
 }
 function instance12($$self, $$props, $$invalidate) {
   let chapterMap;
@@ -8945,7 +8945,7 @@ function instance13($$self, $$props, $$invalidate) {
   }
   function insertHadith(hadith) {
     return __awaiter(this, void 0, void 0, function* () {
-      var _a;
+      var _a2;
       const ref = getBookRefById(hadith.bookId);
       if (!ref) return;
       const chapter = getChapterForHadith(hadith);
@@ -8955,7 +8955,7 @@ function instance13($$self, $$props, $$invalidate) {
         new import_obsidian6.Notice("No active note to insert into.");
         return;
       }
-      const editor = (_a = app.workspace.activeEditor) === null || _a === void 0 ? void 0 : _a.editor;
+      const editor = (_a2 = app.workspace.activeEditor) === null || _a2 === void 0 ? void 0 : _a2.editor;
       if (editor) {
         editor.replaceSelection(text2);
         new import_obsidian6.Notice("Hadith inserted into active note.");
@@ -9131,8 +9131,8 @@ var ObsideenHadithView = class extends import_obsidian7.ItemView {
     await this.component.initialize();
   }
   onClose() {
-    var _a;
-    (_a = this.component) == null ? void 0 : _a.$destroy();
+    var _a2;
+    (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
     return Promise.resolve();
   }
@@ -9775,8 +9775,8 @@ function create_fragment14(ctx) {
   };
 }
 function jumpToSection(sectionId) {
-  var _a;
-  (_a = document.getElementById(`obsideen-adkar-section-${sectionId}`)) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: "smooth", block: "start" });
+  var _a2;
+  (_a2 = document.getElementById(`obsideen-adkar-section-${sectionId}`)) === null || _a2 === void 0 ? void 0 : _a2.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function formatTranslation(text2) {
   return text2.replace(/\[([^\]]+)\]\(\s*\d+\s*\)/g, "$1");
@@ -9847,8 +9847,8 @@ var ObsideenAdkarView = class extends import_obsidian8.ItemView {
     await this.component.initialize();
   }
   onClose() {
-    var _a;
-    (_a = this.component) == null ? void 0 : _a.$destroy();
+    var _a2;
+    (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
     return Promise.resolve();
   }
@@ -9867,7 +9867,7 @@ function getEditionNames(settings) {
   );
 }
 async function loadQuranSearchIndex(app, manifestDir, settings) {
-  var _a;
+  var _a2;
   const [info, catalog] = await Promise.all([
     loadQuranInfo(app, manifestDir),
     loadEditionsCatalog(app, manifestDir)
@@ -9889,9 +9889,9 @@ async function loadQuranSearchIndex(app, manifestDir, settings) {
       versesByKey.get(key).set(edition, verse.text);
     }
   }
-  const preferredTranslation = (_a = [settings.primaryEdition, settings.secondaryEdition].find((edition) => {
+  const preferredTranslation = (_a2 = [settings.primaryEdition, settings.secondaryEdition].find((edition) => {
     return edition && !isArabicEdition(getEditionMeta(catalog, edition), edition);
-  })) != null ? _a : "eng-mustafakhattaba";
+  })) != null ? _a2 : "eng-mustafakhattaba";
   const result = [];
   for (const chapter of info.chapters) {
     for (const verse of chapter.verses) {
@@ -9963,7 +9963,7 @@ async function loadHadithSearchIndex(app, manifestDir, onProgress) {
   return result;
 }
 function selectMatchedTranslation(entry, query, language, fuzziness) {
-  var _a;
+  var _a2;
   if (language === "arabic") return void 0;
   let matchedTranslation;
   let bestScore = -1;
@@ -9974,7 +9974,7 @@ function selectMatchedTranslation(entry, query, language, fuzziness) {
       matchedTranslation = translation;
     }
   }
-  return (_a = matchedTranslation != null ? matchedTranslation : entry.translations.find((translation) => translation.edition === entry.preferredTranslation)) != null ? _a : entry.translations[0];
+  return (_a2 = matchedTranslation != null ? matchedTranslation : entry.translations.find((translation) => translation.edition === entry.preferredTranslation)) != null ? _a2 : entry.translations[0];
 }
 function searchOmniIndex(query, source, language, fuzziness, quranIndex, hadithIndex) {
   const results = [];
@@ -11475,21 +11475,21 @@ function instance15($$self, $$props, $$invalidate) {
       try {
         yield navigator.clipboard.writeText(getHadithInsertText(hadith, result));
         new import_obsidian9.Notice("Hadith copied to clipboard.");
-      } catch (_a) {
+      } catch (_a2) {
         new import_obsidian9.Notice("Could not copy hadith to clipboard.");
       }
     });
   }
   function insertHadith(hadith, result) {
     return __awaiter(this, void 0, void 0, function* () {
-      var _a;
+      var _a2;
       const text2 = getHadithInsertText(hadith, result);
       const activeFile = app.workspace.getActiveFile();
       if (!activeFile) {
         new import_obsidian9.Notice("No active note to insert into.");
         return;
       }
-      const editor = (_a = app.workspace.activeEditor) === null || _a === void 0 ? void 0 : _a.editor;
+      const editor = (_a2 = app.workspace.activeEditor) === null || _a2 === void 0 ? void 0 : _a2.editor;
       if (editor) {
         editor.replaceSelection(text2);
         new import_obsidian9.Notice("Hadith inserted into active note.");
@@ -11683,11 +11683,11 @@ var ObsideenOmniSearchView = class extends import_obsidian10.ItemView {
     return "search";
   }
   updateSettings(settings) {
-    var _a, _b;
+    var _a2, _b2;
     const indexInputsChanged = settings.primaryEdition !== this.settings.primaryEdition || settings.secondaryEdition !== this.settings.secondaryEdition;
     this.settings = settings;
-    (_a = this.component) == null ? void 0 : _a.$set({ settings });
-    if (indexInputsChanged) (_b = this.component) == null ? void 0 : _b.resetIndexes();
+    (_a2 = this.component) == null ? void 0 : _a2.$set({ settings });
+    if (indexInputsChanged) (_b2 = this.component) == null ? void 0 : _b2.resetIndexes();
   }
   async onOpen() {
     this.containerEl.empty();
@@ -11702,8 +11702,8 @@ var ObsideenOmniSearchView = class extends import_obsidian10.ItemView {
     });
   }
   onClose() {
-    var _a;
-    (_a = this.component) == null ? void 0 : _a.$destroy();
+    var _a2;
+    (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
     return Promise.resolve();
   }
@@ -12750,7 +12750,7 @@ function trimCache(cache, maxEntries) {
   }
 }
 function getLocationMinutes(timestamp, timezone) {
-  var _a, _b, _c, _d;
+  var _a2, _b2, _c, _d;
   try {
     const parts = new Intl.DateTimeFormat(
       "en-GB",
@@ -12761,7 +12761,7 @@ function getLocationMinutes(timestamp, timezone) {
         hourCycle: "h23"
       }
     ).formatToParts(timestamp);
-    const hour = Number((_b = (_a = parts.find((part) => part.type === "hour")) === null || _a === void 0 ? void 0 : _a.value) !== null && _b !== void 0 ? _b : 0);
+    const hour = Number((_b2 = (_a2 = parts.find((part) => part.type === "hour")) === null || _a2 === void 0 ? void 0 : _a2.value) !== null && _b2 !== void 0 ? _b2 : 0);
     const minute = Number((_d = (_c = parts.find((part) => part.type === "minute")) === null || _c === void 0 ? void 0 : _c.value) !== null && _d !== void 0 ? _d : 0);
     return hour * 60 + minute;
   } catch (_e) {
@@ -12781,11 +12781,11 @@ function getLocationDateKey(timestamp, timezone) {
       }
     ).formatToParts(timestamp);
     const part = (type) => {
-      var _a, _b;
-      return (_b = (_a = parts.find((item) => item.type === type)) === null || _a === void 0 ? void 0 : _a.value) !== null && _b !== void 0 ? _b : "";
+      var _a2, _b2;
+      return (_b2 = (_a2 = parts.find((item) => item.type === type)) === null || _a2 === void 0 ? void 0 : _a2.value) !== null && _b2 !== void 0 ? _b2 : "";
     };
     return `${part("year")}-${part("month")}-${part("day")}`;
-  } catch (_a) {
+  } catch (_a2) {
     return new Date(timestamp).toISOString().slice(0, 10);
   }
 }
@@ -12808,7 +12808,7 @@ function instance16($$self, $$props, $$invalidate) {
   let weeklyProgress;
   let methodName;
   let activeLocationKey;
-  var _a, _b, _c, _d;
+  var _a2, _b2, _c, _d;
   let { settings } = $$props;
   let { onSaveSettings } = $$props;
   const METHODS = [
@@ -12953,8 +12953,8 @@ function instance16($$self, $$props, $$invalidate) {
       date.setUTCDate(date.getUTCDate() - (6 - index));
       const key = date.toISOString().slice(0, 10);
       const count = SALAH_PRAYERS.filter((prayer) => {
-        var _a2;
-        return (_a2 = tracker[key]) === null || _a2 === void 0 ? void 0 : _a2[prayer];
+        var _a3;
+        return (_a3 = tracker[key]) === null || _a3 === void 0 ? void 0 : _a3[prayer];
       }).length;
       return {
         key,
@@ -12985,11 +12985,11 @@ function instance16($$self, $$props, $$invalidate) {
     }
     if ($$self.$$.dirty[0] & /*times, _a*/
     16386) {
-      $: $$invalidate(21, dateKey = $$invalidate(14, _a = times === null || times === void 0 ? void 0 : times.dateKey) !== null && _a !== void 0 ? _a : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
+      $: $$invalidate(21, dateKey = $$invalidate(14, _a2 = times === null || times === void 0 ? void 0 : times.dateKey) !== null && _a2 !== void 0 ? _a2 : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
     }
     if ($$self.$$.dirty[0] & /*settings, dateKey, _b*/
     2129921) {
-      $: $$invalidate(2, todaysTracker = $$invalidate(15, _b = settings.salahTracker[dateKey]) !== null && _b !== void 0 ? _b : {});
+      $: $$invalidate(2, todaysTracker = $$invalidate(15, _b2 = settings.salahTracker[dateKey]) !== null && _b2 !== void 0 ? _b2 : {});
     }
     if ($$self.$$.dirty[0] & /*todaysTracker*/
     4) {
@@ -13023,8 +13023,8 @@ function instance16($$self, $$props, $$invalidate) {
     togglePrayer,
     onSaveSettings,
     initialize,
-    _a,
-    _b,
+    _a2,
+    _b2,
     _c,
     _d,
     now2,
@@ -13092,13 +13092,13 @@ var ObsideenSalahView = class extends import_obsidian11.ItemView {
     await this.component.initialize();
   }
   updateSettings(settings) {
-    var _a;
+    var _a2;
     this.settings = settings;
-    (_a = this.component) == null ? void 0 : _a.$set({ settings });
+    (_a2 = this.component) == null ? void 0 : _a2.$set({ settings });
   }
   onClose() {
-    var _a;
-    (_a = this.component) == null ? void 0 : _a.$destroy();
+    var _a2;
+    (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
     return Promise.resolve();
   }
@@ -13111,7 +13111,7 @@ var import_obsidian13 = require("obsidian");
 var import_obsidian12 = require("obsidian");
 var MAX_CONTINUATION_PAGES = 100;
 function extractYoutubePlaylistId(input) {
-  var _a, _b;
+  var _a2, _b2;
   let url;
   try {
     url = new URL(input.trim());
@@ -13122,7 +13122,7 @@ function extractYoutubePlaylistId(input) {
   if (!["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"].includes(host) || !url.searchParams.has("list")) {
     throw new Error("The URL must be a YouTube link that includes a playlist ID.");
   }
-  const playlistId = (_b = (_a = url.searchParams.get("list")) == null ? void 0 : _a.trim()) != null ? _b : "";
+  const playlistId = (_b2 = (_a2 = url.searchParams.get("list")) == null ? void 0 : _a2.trim()) != null ? _b2 : "";
   if (!/^[\w-]+$/.test(playlistId)) {
     throw new Error("The playlist ID in that URL does not look valid.");
   }
@@ -13210,7 +13210,7 @@ function extractInitialData(html) {
   return null;
 }
 function extractPageConfig(html) {
-  var _a;
+  var _a2;
   const config = {};
   let searchFrom = 0;
   while (true) {
@@ -13222,7 +13222,7 @@ function extractPageConfig(html) {
     }
     searchFrom = marker + "ytcfg.set(".length;
   }
-  const apiKey = typeof config.INNERTUBE_API_KEY === "string" && config.INNERTUBE_API_KEY || ((_a = html.match(/["']INNERTUBE_API_KEY["']\s*:\s*["']([^"']+)["']/)) == null ? void 0 : _a[1]);
+  const apiKey = typeof config.INNERTUBE_API_KEY === "string" && config.INNERTUBE_API_KEY || ((_a2 = html.match(/["']INNERTUBE_API_KEY["']\s*:\s*["']([^"']+)["']/)) == null ? void 0 : _a2[1]);
   let context = config.INNERTUBE_CONTEXT;
   if (!context || typeof context !== "object" || Array.isArray(context)) {
     const property = /["']INNERTUBE_CONTEXT["']\s*:/g.exec(html);
@@ -13271,7 +13271,7 @@ function collectPlaylistVideos(data, seenIds) {
   const videos = [];
   let unavailableCount = 0;
   function visit(value) {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a2, _b2, _c, _d, _e, _f, _g;
     if (!value || typeof value !== "object") return;
     if (Array.isArray(value)) {
       for (const child of value) visit(child);
@@ -13288,8 +13288,8 @@ function collectPlaylistVideos(data, seenIds) {
       }
       if (seenIds.has(id)) return;
       seenIds.add(id);
-      const lockupMetadata = (_a = getObject(video.metadata)) == null ? void 0 : _a.lockupMetadataViewModel;
-      const metadata = (_b = getObject(lockupMetadata)) == null ? void 0 : _b.metadata;
+      const lockupMetadata = (_a2 = getObject(video.metadata)) == null ? void 0 : _a2.lockupMetadataViewModel;
+      const metadata = (_b2 = getObject(lockupMetadata)) == null ? void 0 : _b2.metadata;
       const rows = (_d = getObject((_c = getObject(metadata)) == null ? void 0 : _c.contentMetadataViewModel)) == null ? void 0 : _d.metadataRows;
       const firstRow = Array.isArray(rows) ? getObject(rows[0]) : null;
       const secondRow = Array.isArray(rows) ? getObject(rows[1]) : null;
@@ -13896,60 +13896,974 @@ var ObsideenDashboardView = class extends import_obsidian15.ItemView {
     });
   }
   onClose() {
-    var _a;
-    (_a = this.component) == null ? void 0 : _a.$destroy();
+    var _a2;
+    (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
     return Promise.resolve();
   }
 };
 
+// src/resources/installer-modal.ts
+var import_obsidian16 = require("obsidian");
+var ResourceInstallerModal = class extends import_obsidian16.Modal {
+  constructor(app, resourcesInstalled, onInstall, onInstalled, onDismiss) {
+    super(app);
+    this.resourcesInstalled = resourcesInstalled;
+    this.onInstall = onInstall;
+    this.onInstalled = onInstalled;
+    this.onDismiss = onDismiss;
+    this.statusEl = null;
+    this.installButton = null;
+    this.busy = false;
+  }
+  onOpen() {
+    this.setTitle("Obsideen offline resources");
+    this.contentEl.empty();
+    this.contentEl.createEl("p", {
+      text: this.resourcesInstalled ? "The required Quran, hadith, tafsir, and Arabic font resources are installed and verified." : "Obsideen needs its Quran, hadith, tafsir, and Arabic font resources before its reader tools can open."
+    });
+    if (!this.resourcesInstalled) {
+      this.contentEl.createEl("p", {
+        text: "The resource packs are downloaded from the public Obsideen GitHub release and stored with the plugin on this device. The current download is about 115 MB (195 MB unpacked); keep Obsidian open while it runs."
+      });
+    }
+    this.statusEl = this.contentEl.createEl("p", {
+      text: this.resourcesInstalled ? "Offline resources are installed and verified for this version." : "The plugin stays locked until both resource packs are downloaded and verified."
+    });
+    if (!this.resourcesInstalled) {
+      this.installButton = this.contentEl.createEl("button", {
+        text: "Download and install resources"
+      });
+      this.installButton.classList.add("mod-cta");
+      this.installButton.type = "button";
+      this.installButton.addEventListener("click", () => void this.install());
+    }
+  }
+  close() {
+    if (this.busy) return;
+    super.close();
+  }
+  onClose() {
+    this.contentEl.empty();
+    this.onDismiss();
+  }
+  async install() {
+    var _a2, _b2, _c;
+    if (this.busy || !this.statusEl || !this.installButton) return;
+    this.busy = true;
+    this.installButton.disabled = true;
+    this.statusEl.setText("Starting the resource download\u2026 Keep Obsidian open until installation finishes.");
+    try {
+      await this.onInstall((message) => {
+        var _a3;
+        if ((_a3 = this.statusEl) == null ? void 0 : _a3.isConnected) this.statusEl.setText(message);
+      });
+      if ((_a2 = this.statusEl) == null ? void 0 : _a2.isConnected) this.statusEl.setText("Resources verified. Unlocking Obsideen\u2026");
+      await this.onInstalled();
+      this.busy = false;
+      this.close();
+    } catch (error) {
+      this.busy = false;
+      if ((_b2 = this.statusEl) == null ? void 0 : _b2.isConnected) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.statusEl.setText(`Installation failed: ${message} You can retry the download.`);
+      }
+      if ((_c = this.installButton) == null ? void 0 : _c.isConnected) this.installButton.disabled = false;
+    }
+  }
+};
+
+// src/resources/resource-manager.ts
+var import_obsidian17 = require("obsidian");
+
+// node_modules/fflate/esm/browser.js
+var ch2 = {};
+var wk = function(c, id, msg, transfer, cb) {
+  var w = new Worker(ch2[id] || (ch2[id] = URL.createObjectURL(new Blob([
+    c + ';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'
+  ], { type: "text/javascript" }))));
+  w.onmessage = function(e) {
+    var d = e.data, ed = d.$e$;
+    if (ed) {
+      var err2 = new Error(ed[0]);
+      err2["code"] = ed[1];
+      err2.stack = ed[2];
+      cb(err2, null);
+    } else
+      cb(null, d);
+  };
+  w.postMessage(msg, transfer);
+  return w;
+};
+var u8 = Uint8Array;
+var u16 = Uint16Array;
+var i32 = Int32Array;
+var fleb = new u8([
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  5,
+  5,
+  5,
+  5,
+  0,
+  /* unused */
+  0,
+  0,
+  /* impossible */
+  0
+]);
+var fdeb = new u8([
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  4,
+  4,
+  5,
+  5,
+  6,
+  6,
+  7,
+  7,
+  8,
+  8,
+  9,
+  9,
+  10,
+  10,
+  11,
+  11,
+  12,
+  12,
+  13,
+  13,
+  /* unused */
+  0,
+  0
+]);
+var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
+var freb = function(eb, start) {
+  var b = new u16(31);
+  for (var i = 0; i < 31; ++i) {
+    b[i] = start += 1 << eb[i - 1];
+  }
+  var r = new i32(b[30]);
+  for (var i = 1; i < 30; ++i) {
+    for (var j = b[i]; j < b[i + 1]; ++j) {
+      r[j] = j - b[i] << 5 | i;
+    }
+  }
+  return { b, r };
+};
+var _a = freb(fleb, 2);
+var fl = _a.b;
+var revfl = _a.r;
+fl[28] = 258, revfl[258] = 28;
+var _b = freb(fdeb, 0);
+var fd = _b.b;
+var revfd = _b.r;
+var rev = new u16(32768);
+for (i = 0; i < 32768; ++i) {
+  x = (i & 43690) >> 1 | (i & 21845) << 1;
+  x = (x & 52428) >> 2 | (x & 13107) << 2;
+  x = (x & 61680) >> 4 | (x & 3855) << 4;
+  rev[i] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
+}
+var x;
+var i;
+var hMap = function(cd, mb, r) {
+  var s = cd.length;
+  var i = 0;
+  var l = new u16(mb);
+  for (; i < s; ++i) {
+    if (cd[i])
+      ++l[cd[i] - 1];
+  }
+  var le = new u16(mb);
+  for (i = 1; i < mb; ++i) {
+    le[i] = le[i - 1] + l[i - 1] << 1;
+  }
+  var co;
+  if (r) {
+    co = new u16(1 << mb);
+    var rvb = 15 - mb;
+    for (i = 0; i < s; ++i) {
+      if (cd[i]) {
+        var sv = i << 4 | cd[i];
+        var r_1 = mb - cd[i];
+        var v = le[cd[i] - 1]++ << r_1;
+        for (var m = v | (1 << r_1) - 1; v <= m; ++v) {
+          co[rev[v] >> rvb] = sv;
+        }
+      }
+    }
+  } else {
+    co = new u16(s);
+    for (i = 0; i < s; ++i) {
+      if (cd[i]) {
+        co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
+      }
+    }
+  }
+  return co;
+};
+var flt = new u8(288);
+for (i = 0; i < 144; ++i)
+  flt[i] = 8;
+var i;
+for (i = 144; i < 256; ++i)
+  flt[i] = 9;
+var i;
+for (i = 256; i < 280; ++i)
+  flt[i] = 7;
+var i;
+for (i = 280; i < 288; ++i)
+  flt[i] = 8;
+var i;
+var fdt = new u8(32);
+for (i = 0; i < 32; ++i)
+  fdt[i] = 5;
+var i;
+var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
+var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
+var max = function(a) {
+  var m = a[0];
+  for (var i = 1; i < a.length; ++i) {
+    if (a[i] > m)
+      m = a[i];
+  }
+  return m;
+};
+var bits = function(d, p, m) {
+  var o = p / 8 | 0;
+  return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
+};
+var bits16 = function(d, p) {
+  var o = p / 8 | 0;
+  return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
+};
+var shft = function(p) {
+  return (p + 7) / 8 | 0;
+};
+var slc = function(v, s, e) {
+  if (s == null || s < 0)
+    s = 0;
+  if (e == null || e > v.length)
+    e = v.length;
+  return new u8(v.subarray(s, e));
+};
+var ec = [
+  "unexpected EOF",
+  "invalid block type",
+  "invalid length/literal",
+  "invalid distance",
+  "stream finished",
+  "no stream handler",
+  ,
+  // determined by compression function
+  "no callback",
+  "invalid UTF-8 data",
+  "extra field too long",
+  "date not in range 1980-2099",
+  "filename too long",
+  "stream finishing",
+  "invalid zip data"
+  // determined by unknown compression method
+];
+var err = function(ind, msg, nt) {
+  var e = new Error(msg || ec[ind]);
+  e.code = ind;
+  if (Error.captureStackTrace)
+    Error.captureStackTrace(e, err);
+  if (!nt)
+    throw e;
+  return e;
+};
+var inflt = function(dat, st, buf, dict) {
+  var sl = dat.length, dl = dict ? dict.length : 0;
+  if (!sl || st.f && !st.l)
+    return buf || new u8(0);
+  var noBuf = !buf;
+  var resize = noBuf || st.i != 2;
+  var noSt = st.i;
+  if (noBuf)
+    buf = new u8(sl * 3);
+  var cbuf = function(l2) {
+    var bl = buf.length;
+    if (l2 > bl) {
+      var nbuf = new u8(Math.max(bl * 2, l2));
+      nbuf.set(buf);
+      buf = nbuf;
+    }
+  };
+  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+  var tbts = sl * 8;
+  do {
+    if (!lm) {
+      final = bits(dat, pos, 1);
+      var type = bits(dat, pos + 1, 3);
+      pos += 3;
+      if (!type) {
+        var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
+        if (t > sl) {
+          if (noSt)
+            err(0);
+          break;
+        }
+        if (resize)
+          cbuf(bt + l);
+        buf.set(dat.subarray(s, t), bt);
+        st.b = bt += l, st.p = pos = t * 8, st.f = final;
+        continue;
+      } else if (type == 1)
+        lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
+      else if (type == 2) {
+        var hLit = bits(dat, pos, 31) + 257, hcLen = bits(dat, pos + 10, 15) + 4;
+        var tl = hLit + bits(dat, pos + 5, 31) + 1;
+        pos += 14;
+        var ldt = new u8(tl);
+        var clt = new u8(19);
+        for (var i = 0; i < hcLen; ++i) {
+          clt[clim[i]] = bits(dat, pos + i * 3, 7);
+        }
+        pos += hcLen * 3;
+        var clb = max(clt), clbmsk = (1 << clb) - 1;
+        var clm = hMap(clt, clb, 1);
+        for (var i = 0; i < tl; ) {
+          var r = clm[bits(dat, pos, clbmsk)];
+          pos += r & 15;
+          var s = r >> 4;
+          if (s < 16) {
+            ldt[i++] = s;
+          } else {
+            var c = 0, n = 0;
+            if (s == 16)
+              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i - 1];
+            else if (s == 17)
+              n = 3 + bits(dat, pos, 7), pos += 3;
+            else if (s == 18)
+              n = 11 + bits(dat, pos, 127), pos += 7;
+            while (n--)
+              ldt[i++] = c;
+          }
+        }
+        var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
+        lbt = max(lt);
+        dbt = max(dt);
+        lm = hMap(lt, lbt, 1);
+        dm = hMap(dt, dbt, 1);
+      } else
+        err(1);
+      if (pos > tbts) {
+        if (noSt)
+          err(0);
+        break;
+      }
+    }
+    if (resize)
+      cbuf(bt + 131072);
+    var lms = (1 << lbt) - 1, dms = (1 << dbt) - 1;
+    var lpos = pos;
+    for (; ; lpos = pos) {
+      var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
+      pos += c & 15;
+      if (pos > tbts) {
+        if (noSt)
+          err(0);
+        break;
+      }
+      if (!c)
+        err(2);
+      if (sym < 256)
+        buf[bt++] = sym;
+      else if (sym == 256) {
+        lpos = pos, lm = null;
+        break;
+      } else {
+        var add = sym - 254;
+        if (sym > 264) {
+          var i = sym - 257, b = fleb[i];
+          add = bits(dat, pos, (1 << b) - 1) + fl[i];
+          pos += b;
+        }
+        var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
+        if (!d)
+          err(3);
+        pos += d & 15;
+        var dt = fd[dsym];
+        if (dsym > 3) {
+          var b = fdeb[dsym];
+          dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
+        }
+        if (pos > tbts) {
+          if (noSt)
+            err(0);
+          break;
+        }
+        if (resize)
+          cbuf(bt + 131072);
+        var end = bt + add;
+        if (bt < dt) {
+          var shift = dl - dt, dend = Math.min(dt, end);
+          if (shift + bt < 0)
+            err(3);
+          for (; bt < dend; ++bt)
+            buf[bt] = dict[shift + bt];
+        }
+        for (; bt < end; ++bt)
+          buf[bt] = buf[bt - dt];
+      }
+    }
+    st.l = lm, st.p = lpos, st.b = bt, st.f = final;
+    if (lm)
+      final = 1, st.m = lbt, st.d = dm, st.n = dbt;
+  } while (!final);
+  return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
+};
+var et = /* @__PURE__ */ new u8(0);
+var mrg = function(a, b) {
+  var o = {};
+  for (var k in a)
+    o[k] = a[k];
+  for (var k in b)
+    o[k] = b[k];
+  return o;
+};
+var wcln = function(fn, fnStr, td2) {
+  var dt = fn();
+  var st = fn.toString();
+  var ks = st.slice(st.indexOf("[") + 1, st.lastIndexOf("]")).replace(/\s+/g, "").split(",");
+  for (var i = 0; i < dt.length; ++i) {
+    var v = dt[i], k = ks[i];
+    if (typeof v == "function") {
+      fnStr += ";" + k + "=";
+      var st_1 = v.toString();
+      if (v.prototype) {
+        if (st_1.indexOf("[native code]") != -1) {
+          var spInd = st_1.indexOf(" ", 8) + 1;
+          fnStr += st_1.slice(spInd, st_1.indexOf("(", spInd));
+        } else {
+          fnStr += st_1;
+          for (var t in v.prototype)
+            fnStr += ";" + k + ".prototype." + t + "=" + v.prototype[t].toString();
+        }
+      } else
+        fnStr += st_1;
+    } else
+      td2[k] = v;
+  }
+  return fnStr;
+};
+var ch = [];
+var cbfs = function(v) {
+  var tl = [];
+  for (var k in v) {
+    if (v[k].buffer) {
+      tl.push((v[k] = new v[k].constructor(v[k])).buffer);
+    }
+  }
+  return tl;
+};
+var wrkr = function(fns, init2, id, cb) {
+  if (!ch[id]) {
+    var fnStr = "", td_1 = {}, m = fns.length - 1;
+    for (var i = 0; i < m; ++i)
+      fnStr = wcln(fns[i], fnStr, td_1);
+    ch[id] = { c: wcln(fns[m], fnStr, td_1), e: td_1 };
+  }
+  var td2 = mrg({}, ch[id].e);
+  return wk(ch[id].c + ";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage=" + init2.toString() + "}", id, td2, cbfs(td2), cb);
+};
+var bInflt = function() {
+  return [u8, u16, i32, fleb, fdeb, clim, fl, fd, flrm, fdrm, rev, ec, hMap, max, bits, bits16, shft, slc, err, inflt, inflateSync, pbf, gopt];
+};
+var pbf = function(msg) {
+  return postMessage(msg, [msg.buffer]);
+};
+var gopt = function(o) {
+  return o && {
+    out: o.size && new u8(o.size),
+    dictionary: o.dictionary
+  };
+};
+var cbify = function(dat, opts, fns, init2, id, cb) {
+  var w = wrkr(fns, init2, id, function(err2, dat2) {
+    w.terminate();
+    cb(err2, dat2);
+  });
+  w.postMessage([dat, opts], opts.consume ? [dat.buffer] : []);
+  return function() {
+    w.terminate();
+  };
+};
+var b2 = function(d, b) {
+  return d[b] | d[b + 1] << 8;
+};
+var b4 = function(d, b) {
+  return (d[b] | d[b + 1] << 8 | d[b + 2] << 16 | d[b + 3] << 24) >>> 0;
+};
+var b8 = function(d, b) {
+  return b4(d, b) + b4(d, b + 4) * 4294967296;
+};
+function inflate(data, opts, cb) {
+  if (!cb)
+    cb = opts, opts = {};
+  if (typeof cb != "function")
+    err(7);
+  return cbify(data, opts, [
+    bInflt
+  ], function(ev) {
+    return pbf(inflateSync(ev.data[0], gopt(ev.data[1])));
+  }, 1, cb);
+}
+function inflateSync(data, opts) {
+  return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
+}
+var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
+var tds = 0;
+try {
+  td.decode(et, { stream: true });
+  tds = 1;
+} catch (e) {
+}
+var dutf8 = function(d) {
+  for (var r = "", i = 0; ; ) {
+    var c = d[i++];
+    var eb = (c > 127) + (c > 223) + (c > 239);
+    if (i + eb > d.length)
+      return { s: r, r: slc(d, i - 1) };
+    if (!eb)
+      r += String.fromCharCode(c);
+    else if (eb == 3) {
+      c = ((c & 15) << 18 | (d[i++] & 63) << 12 | (d[i++] & 63) << 6 | d[i++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
+    } else if (eb & 1)
+      r += String.fromCharCode((c & 31) << 6 | d[i++] & 63);
+    else
+      r += String.fromCharCode((c & 15) << 12 | (d[i++] & 63) << 6 | d[i++] & 63);
+  }
+};
+function strFromU8(dat, latin1) {
+  if (latin1) {
+    var r = "";
+    for (var i = 0; i < dat.length; i += 16384)
+      r += String.fromCharCode.apply(null, dat.subarray(i, i + 16384));
+    return r;
+  } else if (td) {
+    return td.decode(dat);
+  } else {
+    var _a2 = dutf8(dat), s = _a2.s, r = _a2.r;
+    if (r.length)
+      err(8);
+    return s;
+  }
+}
+var slzh = function(d, b) {
+  return b + 30 + b2(d, b + 26) + b2(d, b + 28);
+};
+var zh = function(d, b, z) {
+  var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = strFromU8(d.subarray(b + 46, b + 46 + fnl), !(b2(d, b + 8) & 2048)), es = b + 46 + fnl;
+  var _a2 = z64hs(d, es, efl, z, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a2[0], su = _a2[1], off = _a2[2];
+  return [b2(d, b + 10), sc, su, fn, es + efl + b2(d, b + 32), off];
+};
+var z64hs = function(d, b, l, z, sc, su, off) {
+  var nsc = sc == 4294967295, nsu = su == 4294967295, noff = off == 4294967295, e = b + l;
+  var nf = nsc + nsu + noff;
+  if (z && nf) {
+    for (; b + 4 < e; b += 4 + b2(d, b + 2)) {
+      if (b2(d, b) == 1) {
+        return [
+          nsc ? b8(d, b + 4 + 8 * nsu) : sc,
+          nsu ? b8(d, b + 4) : su,
+          noff ? b8(d, b + 4 + 8 * (nsu + nsc)) : off,
+          1
+        ];
+      }
+    }
+    if (z < 2)
+      err(13);
+  }
+  return [sc, su, off, 0];
+};
+var mt = typeof queueMicrotask == "function" ? queueMicrotask : typeof setTimeout == "function" ? setTimeout : function(fn) {
+  fn();
+};
+function unzip(data, opts, cb) {
+  if (!cb)
+    cb = opts, opts = {};
+  if (typeof cb != "function")
+    err(7);
+  var term = [];
+  var tAll = function() {
+    for (var i2 = 0; i2 < term.length; ++i2)
+      term[i2]();
+  };
+  var files = {};
+  var cbd = function(a, b) {
+    mt(function() {
+      cb(a, b);
+    });
+  };
+  mt(function() {
+    cbd = cb;
+  });
+  var e = data.length - 22;
+  for (; b4(data, e) != 101010256; --e) {
+    if (!e || data.length - e > 65558) {
+      cbd(err(13, 0, 1), null);
+      return tAll;
+    }
+  }
+  ;
+  var lft = b2(data, e + 8);
+  if (lft) {
+    var c = lft;
+    var o = b4(data, e + 16);
+    var z = b4(data, e - 20) == 117853008;
+    if (z) {
+      var ze = b4(data, e - 12);
+      z = b4(data, ze) == 101075792;
+      if (z) {
+        c = lft = b4(data, ze + 32);
+        o = b4(data, ze + 48);
+      }
+    }
+    var fltr = opts && opts.filter;
+    var _loop_3 = function(i2) {
+      var _a2 = zh(data, o, z), c_1 = _a2[0], sc = _a2[1], su = _a2[2], fn = _a2[3], no = _a2[4], off = _a2[5], b = slzh(data, off);
+      o = no;
+      var cbl = function(e2, d) {
+        if (e2) {
+          tAll();
+          cbd(e2, null);
+        } else {
+          if (d)
+            files[fn] = d;
+          if (!--lft)
+            cbd(null, files);
+        }
+      };
+      if (!fltr || fltr({
+        name: fn,
+        size: sc,
+        originalSize: su,
+        compression: c_1
+      })) {
+        if (!c_1)
+          cbl(null, slc(data, b, b + sc));
+        else if (c_1 == 8) {
+          var infl = data.subarray(b, b + sc);
+          if (su < 524288 || sc > 0.8 * su) {
+            try {
+              cbl(null, inflateSync(infl, { out: new u8(su) }));
+            } catch (e2) {
+              cbl(e2, null);
+            }
+          } else
+            term.push(inflate(infl, { size: su }, cbl));
+        } else
+          cbl(err(14, "unknown compression type " + c_1, 1), null);
+      } else
+        cbl(null, null);
+    };
+    for (var i = 0; i < c; ++i) {
+      _loop_3(i);
+    }
+  } else
+    cbd(null, {});
+  return tAll;
+}
+
+// src/resources/resource-manager.ts
+var RESOURCE_RELEASE_BASE = "https://github.com/marwanAllithy/obsideen/releases/download";
+var RESOURCE_MARKER = "data/.obsideen-resource-version";
+var MAX_ARCHIVE_SIZE = 512 * 1024 * 1024;
+var MAX_ARCHIVE_FILES = 2e3;
+var REQUIRED_RESOURCE_FILES = [
+  "data/info.json",
+  "data/editions.json",
+  "data/pages.json",
+  "data/translations/ara-quransimple.json",
+  "data/translations/ara-quranuthmanihaf.json",
+  "data/translations/eng-mustafakhattaba.json",
+  "data/translations/eng-abdullahyusufal.json",
+  "data/translations/eng-abdelhaleem.json",
+  "data/qcf-pages/1.json",
+  "data/tafsir/editions.json",
+  "data/hadith/by_book/books.json",
+  "data/adhkar/daily.json",
+  "fonts/UthmanicHafs.ttf",
+  "fonts/NotoNaskhArabic-Regular.ttf",
+  "fonts/qcf-v2/p1.woff2"
+];
+async function areResourcesInstalled(app, pluginDir, version) {
+  const adapter = app.vault.adapter;
+  try {
+    const installedVersion = (await adapter.read(`${pluginDir}/${RESOURCE_MARKER}`)).trim();
+    if (installedVersion !== version) return false;
+    const requiredFilesExist = await Promise.all(
+      REQUIRED_RESOURCE_FILES.map((path) => adapter.exists(`${pluginDir}/${path}`))
+    );
+    return requiredFilesExist.every(Boolean);
+  } catch (e) {
+    return false;
+  }
+}
+async function installResourcePacks(app, pluginDir, version, onStatus) {
+  const adapter = app.vault.adapter;
+  const packs = ["data", "fonts"];
+  let markerContents = null;
+  const markerPath = `${pluginDir}/${RESOURCE_MARKER}`;
+  if (await adapter.exists(markerPath)) await adapter.remove(markerPath);
+  for (const [index, pack] of packs.entries()) {
+    onStatus(
+      `Downloading ${pack === "data" ? "Quran and library data" : "Arabic fonts"} (${index + 1} of ${packs.length})\u2026`
+    );
+    const filename = `obsideen-resources-${version}-${pack}.zip`;
+    const url = `${RESOURCE_RELEASE_BASE}/${encodeURIComponent(version)}/${filename}`;
+    const response = await (0, import_obsidian17.requestUrl)({ url, throw: false });
+    if (response.status < 200 || response.status >= 300) {
+      throw new Error(
+        `The ${pack} resource pack could not be downloaded (HTTP ${response.status}). Check that ${filename} is attached to the GitHub release tagged ${version}.`
+      );
+    }
+    if (response.arrayBuffer.byteLength === 0 || response.arrayBuffer.byteLength > MAX_ARCHIVE_SIZE) {
+      throw new Error(`The ${pack} resource archive has an invalid size.`);
+    }
+    onStatus(`Verifying and installing ${pack} resources\u2026`);
+    const archive = await unzipAsync(new Uint8Array(response.arrayBuffer));
+    const files = await validateResourcePack(archive, pack, version);
+    for (const [path, contents] of files) {
+      if (path === RESOURCE_MARKER) {
+        markerContents = contents;
+        continue;
+      }
+      await ensureParentDirectory(adapter, `${pluginDir}/${path}`);
+      await adapter.writeBinary(`${pluginDir}/${path}`, toArrayBuffer(contents));
+    }
+  }
+  if (!markerContents || new TextDecoder().decode(markerContents).trim() !== version) {
+    throw new Error("The resource archives did not contain the matching Obsideen version marker.");
+  }
+  await ensureParentDirectory(adapter, `${pluginDir}/${RESOURCE_MARKER}`);
+  await adapter.write(`${pluginDir}/${RESOURCE_MARKER}`, version);
+  if (!await areResourcesInstalled(app, pluginDir, version)) {
+    throw new Error("Some required resource files are missing after installation. Please try again.");
+  }
+}
+async function validateResourcePack(archive, pack, version) {
+  const manifestBytes = archive["resource-pack.json"];
+  if (!manifestBytes) throw new Error(`The ${pack} archive is missing its resource manifest.`);
+  let manifest;
+  try {
+    manifest = JSON.parse(new TextDecoder().decode(manifestBytes));
+  } catch (e) {
+    throw new Error(`The ${pack} archive contains an invalid resource manifest.`);
+  }
+  if (manifest.version !== version || manifest.pack !== pack || !manifest.files) {
+    throw new Error(`The ${pack} archive does not match resource version ${version}.`);
+  }
+  const entries = Object.keys(archive).filter((path) => path !== "resource-pack.json").map((path) => [path, archive[path]]);
+  const expectedPaths = Object.keys(manifest.files);
+  if (entries.length === 0 || entries.length > MAX_ARCHIVE_FILES || entries.length !== expectedPaths.length) {
+    throw new Error(`The ${pack} archive has an unexpected number of files.`);
+  }
+  const expectedPrefix = `${pack}/`;
+  for (const [path, contents] of entries) {
+    if (!isSafeResourcePath(path) || !path.startsWith(expectedPrefix)) {
+      throw new Error(`The ${pack} archive contains an unsafe file path.`);
+    }
+    const expected = manifest.files[path];
+    if (!expected || contents.byteLength !== expected.size) {
+      throw new Error(`A file in the ${pack} archive did not match its manifest.`);
+    }
+    const actualHash = await sha256Hex(contents);
+    if (actualHash !== expected.sha256) {
+      throw new Error(`A file in the ${pack} archive failed its integrity check.`);
+    }
+  }
+  for (const path of expectedPaths) {
+    if (!archive[path]) throw new Error(`The ${pack} archive is missing ${path}.`);
+  }
+  if (pack === "data") {
+    const marker = archive[RESOURCE_MARKER];
+    if (!marker || new TextDecoder().decode(marker).trim() !== version) {
+      throw new Error("The data archive contains the wrong resource version.");
+    }
+  }
+  return entries;
+}
+function unzipAsync(data) {
+  return new Promise((resolve, reject) => {
+    unzip(data, (error, files) => {
+      if (error) reject(error);
+      else resolve(files);
+    });
+  });
+}
+function isSafeResourcePath(path) {
+  return !path.startsWith("/") && !path.includes("\\") && !path.split("/").some((part) => part === ".." || part === "." || part === "");
+}
+async function ensureParentDirectory(adapter, filePath) {
+  const parts = filePath.split("/");
+  parts.pop();
+  let current = "";
+  for (const part of parts) {
+    current = current ? `${current}/${part}` : part;
+    if (!await adapter.exists(current)) await adapter.mkdir(current);
+  }
+}
+async function sha256Hex(bytes) {
+  var _a2;
+  if (!((_a2 = globalThis.crypto) == null ? void 0 : _a2.subtle)) {
+    throw new Error("This Obsidian environment does not support resource integrity checks.");
+  }
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const digest = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", buffer));
+  return Array.from(digest, (byte) => `0${byte.toString(16)}`.slice(-2)).join("");
+}
+function toArrayBuffer(bytes) {
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+}
+
+// src/resources/locked-view.ts
+var import_obsidian18 = require("obsidian");
+var ResourceLockedView = class extends import_obsidian18.ItemView {
+  constructor(leaf, viewType, featureName, openInstaller) {
+    super(leaf);
+    this.viewType = viewType;
+    this.featureName = featureName;
+    this.openInstaller = openInstaller;
+  }
+  getViewType() {
+    return this.viewType;
+  }
+  getDisplayText() {
+    return `${this.featureName} \u2014 resources required`;
+  }
+  getIcon() {
+    return "download";
+  }
+  async onOpen() {
+    const contentEl = this.contentEl;
+    contentEl.empty();
+    contentEl.addClass("obsideen-resource-locked");
+    contentEl.createEl("h2", { text: "Offline resources required" });
+    contentEl.createEl("p", {
+      text: `${this.featureName} is locked until the Obsideen resource packs are installed.`
+    });
+    const button = contentEl.createEl("button", { text: "Download resources" });
+    button.setAttr("type", "button");
+    button.addClass("mod-cta");
+    button.addEventListener("click", this.openInstaller);
+  }
+};
+
 // src/main.ts
-var ObsideenPlugin = class extends import_obsidian16.Plugin {
+var ObsideenPlugin = class extends import_obsidian19.Plugin {
   constructor() {
     super(...arguments);
     this.settings = DEFAULT_SETTINGS;
+    this.resourcesReady = false;
+    this.resourceInstallerOpen = false;
+    this.applicationFeaturesRegistered = false;
   }
   async onload() {
     await this.loadSettings();
-    this.injectArabicFontFaces();
-    this.registerView(
+    const pluginDir = this.getPluginDir();
+    this.resourcesReady = await areResourcesInstalled(this.app, pluginDir, this.manifest.version);
+    this.registerResourceGatedViews();
+    this.addRibbonIcon("download", "Install Obsideen offline resources", () => {
+      this.openResourceInstaller();
+    });
+    this.addCommand({
+      id: "obsideen-install-offline-resources",
+      name: "Obsideen: Install offline resources",
+      callback: () => this.openResourceInstaller()
+    });
+    if (!this.resourcesReady) {
+      this.app.workspace.onLayoutReady(() => this.openResourceInstaller());
+      return;
+    }
+    this.registerApplicationFeatures();
+  }
+  registerResourceGatedViews() {
+    this.registerResourceGatedView(
       VIEW_TYPE_OBSIDEEN,
-      (leaf) => createObsideenView(
-        leaf,
-        this.app,
-        this.manifest.dir,
-        this.settings,
-        this.saveSettings.bind(this)
-      )
+      "Quran Reader",
+      (leaf) => createObsideenView(leaf, this.app, this.getPluginDir(), this.settings, this.saveSettings.bind(this))
     );
-    this.registerView(
+    this.registerResourceGatedView(
       VIEW_TYPE_OBSIDEEN_DASHBOARD,
+      "Dashboard",
       (leaf) => createObsideenDashboardView(leaf, (action) => {
         void this.openDashboardAction(action);
       })
     );
-    this.registerView(
+    this.registerResourceGatedView(
       VIEW_TYPE_OBSIDEEN_HADITH,
-      (leaf) => createObsideenHadithView(leaf, this.app, this.manifest.dir, this.settings)
+      "Hadith Library",
+      (leaf) => createObsideenHadithView(leaf, this.app, this.getPluginDir(), this.settings)
     );
-    this.registerView(
+    this.registerResourceGatedView(
       VIEW_TYPE_OBSIDEEN_ADKAR,
-      (leaf) => createObsideenAdkarView(leaf, this.app, this.manifest.dir)
+      "Daily Adkar",
+      (leaf) => createObsideenAdkarView(leaf, this.app, this.getPluginDir())
     );
-    this.registerView(
+    this.registerResourceGatedView(
       VIEW_TYPE_OBSIDEEN_OMNI_SEARCH,
+      "Quran and Hadith Search",
       (leaf) => createObsideenOmniSearchView(
         leaf,
         this.app,
-        this.manifest.dir,
+        this.getPluginDir(),
         this.settings,
         (chapter, verse) => this.openQuranVerse(chapter, verse)
       )
     );
-    this.registerView(
+    this.registerResourceGatedView(
       VIEW_TYPE_OBSIDEEN_SALAH,
+      "Salah Times",
       (leaf) => createObsideenSalahView(leaf, this.settings, this.saveSettings.bind(this))
     );
+  }
+  registerResourceGatedView(type, featureName, createView) {
+    this.registerView(
+      type,
+      (leaf) => this.resourcesReady ? createView(leaf) : new ResourceLockedView(leaf, type, featureName, () => this.openResourceInstaller())
+    );
+  }
+  registerApplicationFeatures() {
+    if (this.applicationFeaturesRegistered || !this.resourcesReady) return;
+    this.applicationFeaturesRegistered = true;
+    this.injectArabicFontFaces();
     this.addRibbonIcon("home", "Open Obsideen Dashboard", () => {
       this.activateDashboard();
     });
@@ -14012,7 +14926,7 @@ var ObsideenPlugin = class extends import_obsidian16.Plugin {
         if (view instanceof ObsideenQuranView) {
           view.insertSelectedVerses();
         } else {
-          new import_obsidian16.Notice("Open the Obsideen Quran reader first.");
+          new import_obsidian19.Notice("Open the Obsideen Quran reader first.");
         }
       }
     });
@@ -14035,8 +14949,41 @@ var ObsideenPlugin = class extends import_obsidian16.Plugin {
       )
     );
   }
+  openResourceInstaller() {
+    if (this.resourceInstallerOpen) return;
+    this.resourceInstallerOpen = true;
+    new ResourceInstallerModal(
+      this.app,
+      this.resourcesReady,
+      (onStatus) => installResourcePacks(this.app, this.getPluginDir(), this.manifest.version, onStatus),
+      () => this.unlockApplication(),
+      () => {
+        this.resourceInstallerOpen = false;
+      }
+    ).open();
+  }
+  async unlockApplication() {
+    this.resourcesReady = true;
+    this.registerApplicationFeatures();
+    for (const type of [
+      VIEW_TYPE_OBSIDEEN,
+      VIEW_TYPE_OBSIDEEN_DASHBOARD,
+      VIEW_TYPE_OBSIDEEN_HADITH,
+      VIEW_TYPE_OBSIDEEN_ADKAR,
+      VIEW_TYPE_OBSIDEEN_OMNI_SEARCH,
+      VIEW_TYPE_OBSIDEEN_SALAH
+    ]) {
+      this.app.workspace.getLeavesOfType(type).forEach((leaf) => leaf.detach());
+    }
+    await this.activateDashboard();
+  }
   async loadSettings() {
     this.settings = mergeSettings(await this.loadData());
+  }
+  getPluginDir() {
+    const pluginDir = this.manifest.dir;
+    if (!pluginDir) throw new Error("Plugin directory could not be found.");
+    return pluginDir;
   }
   async saveSettings(settings) {
     this.settings = settings;
@@ -14053,7 +15000,7 @@ var ObsideenPlugin = class extends import_obsidian16.Plugin {
   }
   injectArabicFontFaces() {
     const adapter = this.app.vault.adapter;
-    const fontDir = `${this.manifest.dir}/fonts/`;
+    const fontDir = `${this.getPluginDir()}/fonts/`;
     function fontUrl(file) {
       const path = `${fontDir}${file}`;
       return "getResourcePath" in adapter ? adapter.getResourcePath(path) : `file://${path}`;
@@ -14188,16 +15135,16 @@ var ObsideenPlugin = class extends import_obsidian16.Plugin {
     if ((leaf == null ? void 0 : leaf.view) instanceof ObsideenQuranView) {
       await leaf.view.openVerse(chapter, verse);
     } else {
-      new import_obsidian16.Notice("The Quran reader could not be opened.");
+      new import_obsidian19.Notice("The Quran reader could not be opened.");
     }
   }
   async insertRandomQuranVerse() {
     if (!this.app.workspace.getActiveFile()) {
-      new import_obsidian16.Notice("No active note to insert into.");
+      new import_obsidian19.Notice("No active note to insert into.");
       return;
     }
     try {
-      const manifestDir = this.manifest.dir;
+      const manifestDir = this.getPluginDir();
       if (!manifestDir) throw new Error("Plugin data directory could not be found.");
       const [quranInfo, catalog] = await Promise.all([
         loadQuranInfo(this.app, manifestDir),
@@ -14233,17 +15180,17 @@ var ObsideenPlugin = class extends import_obsidian16.Plugin {
       await this.insertTextIntoActiveNote(text2, "Random Quran verse");
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      new import_obsidian16.Notice(`Could not insert a random Quran verse: ${message}`);
+      new import_obsidian19.Notice(`Could not insert a random Quran verse: ${message}`);
     }
   }
   async insertRandomHadith() {
-    var _a;
+    var _a2;
     if (!this.app.workspace.getActiveFile()) {
-      new import_obsidian16.Notice("No active note to insert into.");
+      new import_obsidian19.Notice("No active note to insert into.");
       return;
     }
     try {
-      const manifestDir = this.manifest.dir;
+      const manifestDir = this.getPluginDir();
       if (!manifestDir) throw new Error("Plugin data directory could not be found.");
       const result = await discoverHadithBooks(this.app, manifestDir);
       if (result.books.length === 0) {
@@ -14268,7 +15215,7 @@ var ObsideenPlugin = class extends import_obsidian16.Plugin {
         getHadithBasePath(manifestDir),
         bookRef
       );
-      if (!((_a = bookData == null ? void 0 : bookData.hadiths) == null ? void 0 : _a.length)) {
+      if (!((_a2 = bookData == null ? void 0 : bookData.hadiths) == null ? void 0 : _a2.length)) {
         throw new Error(`Hadiths from ${bookRef.englishTitle} could not be loaded.`);
       }
       const hadith = bookData.hadiths[Math.floor(Math.random() * bookData.hadiths.length)];
@@ -14282,26 +15229,26 @@ var ObsideenPlugin = class extends import_obsidian16.Plugin {
       await this.insertTextIntoActiveNote(text2, "Random hadith");
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      new import_obsidian16.Notice(`Could not insert a random hadith: ${message}`);
+      new import_obsidian19.Notice(`Could not insert a random hadith: ${message}`);
     }
   }
   async insertTextIntoActiveNote(text2, label) {
-    var _a;
+    var _a2;
     const activeFile = this.app.workspace.getActiveFile();
     if (!activeFile) {
-      new import_obsidian16.Notice("No active note to insert into.");
+      new import_obsidian19.Notice("No active note to insert into.");
       return;
     }
-    const editor = (_a = this.app.workspace.activeEditor) == null ? void 0 : _a.editor;
+    const editor = (_a2 = this.app.workspace.activeEditor) == null ? void 0 : _a2.editor;
     if (editor) {
       editor.replaceSelection(text2);
-      new import_obsidian16.Notice(`${label} inserted into active note.`);
+      new import_obsidian19.Notice(`${label} inserted into active note.`);
       return;
     }
     const current = await this.app.vault.read(activeFile);
     await this.app.vault.modify(activeFile, `${current}
 
 ${text2}`);
-    new import_obsidian16.Notice(`${label} appended to active note.`);
+    new import_obsidian19.Notice(`${label} appended to active note.`);
   }
 };
