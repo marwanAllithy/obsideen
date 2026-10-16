@@ -182,6 +182,7 @@ var SALAH_METHODS = [
   { id: 4, label: "Umm Al-Qura, Makkah" },
   { id: 5, label: "Egyptian General Authority" }
 ];
+var KOFI_URL = "https://ko-fi.com/marwanthewebdev";
 var ObsideenSettingTab = class extends import_obsidian2.PluginSettingTab {
   constructor(app, plugin, getSettings, onChange) {
     super(app, plugin);
@@ -211,6 +212,7 @@ var ObsideenSettingTab = class extends import_obsidian2.PluginSettingTab {
     this.displaySalahSettings(containerEl);
     this.displayHadithSettings(containerEl);
     this.displayAdkarSettings(containerEl);
+    this.displaySupportSettings(containerEl);
   }
   displayQuranSettings(containerEl) {
     new import_obsidian2.Setting(containerEl).setName("Quran Reader").setHeading();
@@ -273,6 +275,11 @@ var ObsideenSettingTab = class extends import_obsidian2.PluginSettingTab {
     containerEl.createEl("p", {
       text: "Daily Adkar uses its bundled collection and does not need additional configuration."
     });
+  }
+  displaySupportSettings(containerEl) {
+    new import_obsidian2.Setting(containerEl).setName("Support Obsideen").setDesc("Enjoying Obsideen? Support its continued development on Ko-fi.").addButton(
+      (button) => button.setButtonText("Support us on Ko-fi").setCta().onClick(() => window.open(KOFI_URL, "_blank", "noopener,noreferrer"))
+    );
   }
   async saveSettings(changes) {
     this.settings = { ...this.settings, ...changes };
