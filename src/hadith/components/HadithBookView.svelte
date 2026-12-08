@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { HadithBookRef, HadithBookFile, Hadith, HadithChapter } from "../../shared/types";
 	import { matchesHadith } from "../loader";
+	import { getHadithChapterLabel } from "../collection-order.js";
 	import HadithResult from "./HadithResult.svelte";
 	import LazySentinel from "../../shared/components/LazySentinel.svelte";
 
@@ -16,7 +17,7 @@
 	type HadithSection = {
 		chapterId: number;
 		chapter: HadithChapter | undefined;
-		ordinal: number;
+		label: string;
 		hadithCount: number;
 	};
 
@@ -34,10 +35,10 @@
 
 		const knownChapterIds = new Set(bookData.chapters.map((chapter) => chapter.id));
 		const result = bookData.chapters
-			.map((chapter, index) => ({
+			.map((chapter) => ({
 				chapterId: chapter.id,
 				chapter,
-				ordinal: index + 1,
+				label: getHadithChapterLabel(chapter.id),
 				hadithCount: counts.get(chapter.id) || 0
 			}))
 			.filter((section) => section.hadithCount > 0);
@@ -47,7 +48,7 @@
 				result.push({
 					chapterId,
 					chapter: undefined,
-					ordinal: result.length + 1,
+					label: getHadithChapterLabel(chapterId),
 					hadithCount
 				});
 			}
@@ -78,7 +79,24 @@
 	$: hasMore = visibleCount < filteredHadiths.length;
 
 	function sectionTitle(section: HadithSection): string {
-		return section.chapter?.english || section.chapter?.arabic || `Book ${section.ordinal}`;
+		return (
+			section.chapter?.english ||
+			section.chapter?.arabic ||
+			section.label
+		);
+	}
+
+	function sectionSubtitle(section: HadithSection): string {
+		const title = section.chapter?.english || "";
+		return section.chapterId === 0 && title.toLowerCase() === "introduction" ? "" : title;
+	}
+
+	function sectionHeading(section: HadithSection): string {
+		const title = sectionTitle(section);
+		if (section.chapterId === 0) {
+			return title.toLowerCase().includes("introduction") ? title : `Introduction: ${title}`;
+		}
+		return `${section.label}: ${title}`;
 	}
 
 	function openSection(chapterId: number) {
@@ -104,25 +122,25 @@
 		{#if selectedChapterId === null}
 			<button class="obsideen-nav-btn" on:click={onBack}>‹ Back to collections</button>
 		{:else}
-			<button class="obsideen-nav-btn" on:click={backToSections}>‹ All books in this collection</button>
+			<button class="obsideen-nav-btn" on:click={backToSections}>‹ All sections in this collection</button>
 		{/if}
 		<div class="obsideen-hadith-book-title">{bookRef.englishTitle}</div>
 		<div class="obsideen-hadith-book-subtitle">{bookRef.arabicTitle}</div>
 		{#if selectedSection}
-			<div class="obsideen-hadith-section-current-title">Book {selectedSection.ordinal}: {sectionTitle(selectedSection)}</div>
-			{#if selectedSection.chapter?.arabic && selectedSection.chapter.english}
+			<div class="obsideen-hadith-section-current-title">{sectionHeading(selectedSection)}</div>
+			{#if selectedSection.chapter?.arabic}
 				<div class="obsideen-hadith-section-current-arabic" dir="rtl">{selectedSection.chapter.arabic}</div>
 			{/if}
 			<div class="obsideen-hadith-book-meta">{selectedSection.hadithCount} hadiths</div>
 		{:else}
-			<div class="obsideen-hadith-book-meta">{bookRef.englishAuthor} · {sections.length} internal books · {bookRef.length} hadiths</div>
+			<div class="obsideen-hadith-book-meta">{bookRef.englishAuthor} · {sections.length} sections · {bookRef.length} hadiths</div>
 		{/if}
 	</div>
 
 	<div class="obsideen-hadith-book-results">
 		{#if selectedChapterId === null}
 			{#if sections.length === 0}
-				<div class="obsideen-empty">No internal books were found in this collection.</div>
+				<div class="obsideen-empty">No sections were found in this collection.</div>
 			{:else}
 				<div class="obsideen-hadith-section-list">
 					{#each sections as section (section.chapterId)}
@@ -132,11 +150,13 @@
 							type="button"
 						>
 							<div class="obsideen-hadith-section-card-top">
-								<span class="obsideen-hadith-section-number">Book {section.ordinal}</span>
+								<span class="obsideen-hadith-section-number">{section.label}</span>
 								<span class="obsideen-hadith-section-count">{section.hadithCount} hadiths</span>
 							</div>
-							<div class="obsideen-hadith-section-card-title">{sectionTitle(section)}</div>
-							{#if section.chapter?.arabic && section.chapter.english}
+							{#if sectionSubtitle(section)}
+								<div class="obsideen-hadith-section-card-title">{sectionSubtitle(section)}</div>
+							{/if}
+							{#if section.chapter?.arabic}
 								<div class="obsideen-hadith-section-card-arabic" dir="rtl">{section.chapter.arabic}</div>
 							{/if}
 						</button>

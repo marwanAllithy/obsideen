@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { orderHadithBooks } from "../src/hadith/collection-order.js";
 
 const DATA_DIR = "data/hadith/by_book";
 const CATEGORIES = ["the_9_books", "other_books", "forties"];
@@ -30,10 +31,10 @@ function main() {
 			});
 		}
 	}
-	books.sort((a, b) => a.id - b.id);
+	const orderedBooks = orderHadithBooks(books);
 	const manifestPath = path.join(DATA_DIR, "books.json");
-	fs.writeFileSync(manifestPath, JSON.stringify(books, null, 2));
-	console.log(`Wrote ${books.length} books to ${manifestPath}`);
+	fs.writeFileSync(manifestPath, JSON.stringify(orderedBooks, null, 2));
+	console.log(`Wrote ${orderedBooks.length} books to ${manifestPath}`);
 }
 
 main();

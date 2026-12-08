@@ -5435,6 +5435,53 @@ var import_obsidian7 = require("obsidian");
 // src/hadith/components/HadithView.svelte
 var import_obsidian6 = require("obsidian");
 
+// src/hadith/collection-order.js
+var HADITH_BOOK_DISPLAY_ORDER = [
+  "bukhari",
+  "muslim",
+  "nasai",
+  "abudawud",
+  "tirmidhi",
+  "ibnmajah",
+  "malik",
+  "ahmed",
+  "darimi",
+  "aladab_almufrad",
+  "shamail_muhammadiyah",
+  "nawawi40",
+  "riyad_assalihin",
+  "mishkat_almasabih",
+  "bulugh_almaram",
+  "qudsi40",
+  "shahwaliullah40"
+];
+var specialChapterLabels = /* @__PURE__ */ new Map([
+  [8.2, "Book 8b"],
+  [35.2, "Book 35b"]
+]);
+var bookOrder = new Map(HADITH_BOOK_DISPLAY_ORDER.map((fileName, index) => [fileName, index]));
+function getHadithChapterLabel(chapterId) {
+  if (chapterId === 0) return "Introduction";
+  return specialChapterLabels.get(chapterId) || `Book ${chapterId}`;
+}
+function orderHadithBooks(books) {
+  return [...books].sort((a, b) => {
+    const aOrder = bookOrder.get(a.fileName);
+    const bOrder = bookOrder.get(b.fileName);
+    if (aOrder !== void 0 && bOrder !== void 0) return aOrder - bOrder;
+    if (aOrder !== void 0) return -1;
+    if (bOrder !== void 0) return 1;
+    return a.id - b.id;
+  });
+}
+function orderHadithChapters(chapters) {
+  return [...chapters].sort((a, b) => {
+    if (a.id === 0 && b.id !== 0) return -1;
+    if (b.id === 0 && a.id !== 0) return 1;
+    return a.id - b.id;
+  });
+}
+
 // src/shared/utils/search.ts
 function normalizeSearchText(text2) {
   return text2.toLowerCase().normalize("NFD").replace(/[\u0300-\u036F]/g, "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/[أإآٱ]/g, "\u0627").replace(/[ؤ]/g, "\u0648").replace(/[ئىیى]/g, "\u064A").replace(/[ة]/g, "\u0647").replace(/[ک]/g, "\u0643").replace(/[\p{P}\p{S}\s]+/gu, " ").trim();
@@ -5641,7 +5688,7 @@ async function loadBooksManifest(app, basePath) {
 async function tryDiscoverHadithBooks(app, basePath) {
   const manifest = await loadBooksManifest(app, basePath);
   if (manifest && manifest.length > 0) {
-    return { books: manifest };
+    return { books: orderHadithBooks(manifest) };
   }
   const refs = [];
   for (const category of HADITH_BOOK_CATEGORIES) {
@@ -5668,20 +5715,21 @@ async function tryDiscoverHadithBooks(app, basePath) {
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       return {
-        books: refs,
+        books: orderHadithBooks(refs),
         error: `Could not read ${categoryPath}: ${message}`
       };
     }
   }
-  refs.sort((a, b) => a.id - b.id);
-  return { books: refs };
+  return { books: orderHadithBooks(refs) };
 }
 async function discoverHadithBooks(app, manifestDir) {
   return tryDiscoverHadithBooks(app, getHadithBasePath(manifestDir));
 }
 async function loadHadithBook(app, basePath, ref) {
   const filePath = `${basePath}/${ref.category}/${ref.fileName}.json`;
-  return readJsonFile(app, filePath);
+  const book = await readJsonFile(app, filePath);
+  if (!book) return null;
+  return { ...book, chapters: orderHadithChapters(book.chapters) };
 }
 function matchesHadith(hadith, query, searchIn) {
   if (!query.trim()) return true;
@@ -6743,7 +6791,7 @@ function create_else_block_4(ctx) {
   return {
     c() {
       button = element("button");
-      button.textContent = "\u2039 All books in this collection";
+      button.textContent = "\u2039 All sections in this collection";
       attr(button, "class", "obsideen-nav-btn");
     },
     m(target, anchor) {
@@ -6768,7 +6816,7 @@ function create_else_block_4(ctx) {
     }
   };
 }
-function create_if_block_7(ctx) {
+function create_if_block_8(ctx) {
   let button;
   let mounted;
   let dispose;
@@ -6828,7 +6876,7 @@ function create_else_block_3(ctx) {
       t0 = text(t0_value);
       t1 = text(" \xB7 ");
       t2 = text(t2_value);
-      t3 = text(" internal books \xB7 ");
+      t3 = text(" sections \xB7 ");
       t4 = text(t4_value);
       t5 = text(" hadiths");
       attr(div, "class", "obsideen-hadith-book-meta");
@@ -6860,106 +6908,88 @@ function create_else_block_3(ctx) {
     }
   };
 }
-function create_if_block_5(ctx) {
+function create_if_block_6(ctx) {
   var _a2;
   let div0;
-  let t0;
-  let t1_value = (
-    /*selectedSection*/
-    ctx[11].ordinal + ""
-  );
-  let t1;
-  let t2;
-  let t3_value = sectionTitle(
+  let t0_value = sectionHeading(
     /*selectedSection*/
     ctx[11]
   ) + "";
-  let t3;
-  let t4;
-  let t5;
+  let t0;
+  let t1;
+  let t2;
   let div1;
-  let t6_value = (
+  let t3_value = (
     /*selectedSection*/
     ctx[11].hadithCount + ""
   );
-  let t6;
-  let t7;
+  let t3;
+  let t4;
   let if_block = (
     /*selectedSection*/
-    ((_a2 = ctx[11].chapter) == null ? void 0 : _a2.arabic) && /*selectedSection*/
-    ctx[11].chapter.english && create_if_block_6(ctx)
+    ((_a2 = ctx[11].chapter) == null ? void 0 : _a2.arabic) && create_if_block_7(ctx)
   );
   return {
     c() {
       div0 = element("div");
-      t0 = text("Book ");
-      t1 = text(t1_value);
-      t2 = text(": ");
-      t3 = text(t3_value);
-      t4 = space();
+      t0 = text(t0_value);
+      t1 = space();
       if (if_block) if_block.c();
-      t5 = space();
+      t2 = space();
       div1 = element("div");
-      t6 = text(t6_value);
-      t7 = text(" hadiths");
+      t3 = text(t3_value);
+      t4 = text(" hadiths");
       attr(div0, "class", "obsideen-hadith-section-current-title");
       attr(div1, "class", "obsideen-hadith-book-meta");
     },
     m(target, anchor) {
       insert(target, div0, anchor);
       append(div0, t0);
-      append(div0, t1);
-      append(div0, t2);
-      append(div0, t3);
-      insert(target, t4, anchor);
+      insert(target, t1, anchor);
       if (if_block) if_block.m(target, anchor);
-      insert(target, t5, anchor);
+      insert(target, t2, anchor);
       insert(target, div1, anchor);
-      append(div1, t6);
-      append(div1, t7);
+      append(div1, t3);
+      append(div1, t4);
     },
     p(ctx2, dirty) {
       var _a3;
       if (dirty & /*selectedSection*/
-      2048 && t1_value !== (t1_value = /*selectedSection*/
-      ctx2[11].ordinal + "")) set_data(t1, t1_value);
-      if (dirty & /*selectedSection*/
-      2048 && t3_value !== (t3_value = sectionTitle(
+      2048 && t0_value !== (t0_value = sectionHeading(
         /*selectedSection*/
         ctx2[11]
-      ) + "")) set_data(t3, t3_value);
+      ) + "")) set_data(t0, t0_value);
       if (
         /*selectedSection*/
-        ((_a3 = ctx2[11].chapter) == null ? void 0 : _a3.arabic) && /*selectedSection*/
-        ctx2[11].chapter.english
+        (_a3 = ctx2[11].chapter) == null ? void 0 : _a3.arabic
       ) {
         if (if_block) {
           if_block.p(ctx2, dirty);
         } else {
-          if_block = create_if_block_6(ctx2);
+          if_block = create_if_block_7(ctx2);
           if_block.c();
-          if_block.m(t5.parentNode, t5);
+          if_block.m(t2.parentNode, t2);
         }
       } else if (if_block) {
         if_block.d(1);
         if_block = null;
       }
       if (dirty & /*selectedSection*/
-      2048 && t6_value !== (t6_value = /*selectedSection*/
-      ctx2[11].hadithCount + "")) set_data(t6, t6_value);
+      2048 && t3_value !== (t3_value = /*selectedSection*/
+      ctx2[11].hadithCount + "")) set_data(t3, t3_value);
     },
     d(detaching) {
       if (detaching) {
         detach(div0);
-        detach(t4);
-        detach(t5);
+        detach(t1);
+        detach(t2);
         detach(div1);
       }
       if (if_block) if_block.d(detaching);
     }
   };
 }
-function create_if_block_6(ctx) {
+function create_if_block_7(ctx) {
   let div;
   let t_value = (
     /*selectedSection*/
@@ -6999,7 +7029,7 @@ function create_else_block_12(ctx) {
   let current;
   let mounted;
   let dispose;
-  const if_block_creators = [create_if_block_35, create_else_block_22];
+  const if_block_creators = [create_if_block_43, create_else_block_22];
   const if_blocks = [];
   function select_block_type_4(ctx2, dirty) {
     if (
@@ -7159,7 +7189,7 @@ function create_else_block_22(ctx) {
   }
   let if_block = (
     /*hasMore*/
-    ctx[9] && create_if_block_43(ctx)
+    ctx[9] && create_if_block_5(ctx)
   );
   return {
     c() {
@@ -7203,7 +7233,7 @@ function create_else_block_22(ctx) {
             transition_in(if_block, 1);
           }
         } else {
-          if_block = create_if_block_43(ctx2);
+          if_block = create_if_block_5(ctx2);
           if_block.c();
           transition_in(if_block, 1);
           if_block.m(if_block_anchor.parentNode, if_block_anchor);
@@ -7243,7 +7273,7 @@ function create_else_block_22(ctx) {
     }
   };
 }
-function create_if_block_35(ctx) {
+function create_if_block_43(ctx) {
   let div;
   return {
     c() {
@@ -7352,7 +7382,7 @@ function create_each_block_13(key_1, ctx) {
     }
   };
 }
-function create_if_block_43(ctx) {
+function create_if_block_5(ctx) {
   let lazysentinel;
   let current;
   lazysentinel = new LazySentinel_default({
@@ -7418,7 +7448,7 @@ function create_else_block6(ctx) {
       }
     },
     p(ctx2, dirty) {
-      if (dirty & /*openSection, sections, sectionTitle*/
+      if (dirty & /*openSection, sections, sectionSubtitle*/
       4352) {
         each_value = ensure_array_like(
           /*sections*/
@@ -7442,13 +7472,44 @@ function create_if_block_17(ctx) {
   return {
     c() {
       div = element("div");
-      div.textContent = "No internal books were found in this collection.";
+      div.textContent = "No sections were found in this collection.";
       attr(div, "class", "obsideen-empty");
     },
     m(target, anchor) {
       insert(target, div, anchor);
     },
     p: noop,
+    d(detaching) {
+      if (detaching) {
+        detach(div);
+      }
+    }
+  };
+}
+function create_if_block_35(ctx) {
+  let div;
+  let t_value = sectionSubtitle(
+    /*section*/
+    ctx[21]
+  ) + "";
+  let t;
+  return {
+    c() {
+      div = element("div");
+      t = text(t_value);
+      attr(div, "class", "obsideen-hadith-section-card-title");
+    },
+    m(target, anchor) {
+      insert(target, div, anchor);
+      append(div, t);
+    },
+    p(ctx2, dirty) {
+      if (dirty & /*sections*/
+      256 && t_value !== (t_value = sectionSubtitle(
+        /*section*/
+        ctx2[21]
+      ) + "")) set_data(t, t_value);
+    },
     d(detaching) {
       if (detaching) {
         detach(div);
@@ -7489,37 +7550,34 @@ function create_if_block_26(ctx) {
 function create_each_block7(key_1, ctx) {
   var _a2;
   let button;
-  let div0;
+  let div;
   let span0;
-  let t0;
-  let t1_value = (
+  let t0_value = (
     /*section*/
-    ctx[21].ordinal + ""
+    ctx[21].label + ""
   );
+  let t0;
   let t1;
-  let t2;
   let span1;
-  let t3_value = (
+  let t2_value = (
     /*section*/
     ctx[21].hadithCount + ""
   );
+  let t2;
   let t3;
   let t4;
-  let t5;
-  let div1;
-  let t6_value = sectionTitle(
+  let show_if = sectionSubtitle(
     /*section*/
     ctx[21]
-  ) + "";
+  );
+  let t5;
   let t6;
-  let t7;
-  let t8;
   let mounted;
   let dispose;
-  let if_block = (
+  let if_block0 = show_if && create_if_block_35(ctx);
+  let if_block1 = (
     /*section*/
-    ((_a2 = ctx[21].chapter) == null ? void 0 : _a2.arabic) && /*section*/
-    ctx[21].chapter.english && create_if_block_26(ctx)
+    ((_a2 = ctx[21].chapter) == null ? void 0 : _a2.arabic) && create_if_block_26(ctx)
   );
   function click_handler() {
     return (
@@ -7535,44 +7593,39 @@ function create_each_block7(key_1, ctx) {
     first: null,
     c() {
       button = element("button");
-      div0 = element("div");
+      div = element("div");
       span0 = element("span");
-      t0 = text("Book ");
-      t1 = text(t1_value);
-      t2 = space();
+      t0 = text(t0_value);
+      t1 = space();
       span1 = element("span");
-      t3 = text(t3_value);
-      t4 = text(" hadiths");
+      t2 = text(t2_value);
+      t3 = text(" hadiths");
+      t4 = space();
+      if (if_block0) if_block0.c();
       t5 = space();
-      div1 = element("div");
-      t6 = text(t6_value);
-      t7 = space();
-      if (if_block) if_block.c();
-      t8 = space();
+      if (if_block1) if_block1.c();
+      t6 = space();
       attr(span0, "class", "obsideen-hadith-section-number");
       attr(span1, "class", "obsideen-hadith-section-count");
-      attr(div0, "class", "obsideen-hadith-section-card-top");
-      attr(div1, "class", "obsideen-hadith-section-card-title");
+      attr(div, "class", "obsideen-hadith-section-card-top");
       attr(button, "class", "obsideen-hadith-section-card");
       attr(button, "type", "button");
       this.first = button;
     },
     m(target, anchor) {
       insert(target, button, anchor);
-      append(button, div0);
-      append(div0, span0);
+      append(button, div);
+      append(div, span0);
       append(span0, t0);
-      append(span0, t1);
-      append(div0, t2);
-      append(div0, span1);
+      append(div, t1);
+      append(div, span1);
+      append(span1, t2);
       append(span1, t3);
-      append(span1, t4);
+      append(button, t4);
+      if (if_block0) if_block0.m(button, null);
       append(button, t5);
-      append(button, div1);
-      append(div1, t6);
-      append(button, t7);
-      if (if_block) if_block.m(button, null);
-      append(button, t8);
+      if (if_block1) if_block1.m(button, null);
+      append(button, t6);
       if (!mounted) {
         dispose = listen(button, "click", click_handler);
         mounted = true;
@@ -7582,38 +7635,50 @@ function create_each_block7(key_1, ctx) {
       var _a3;
       ctx = new_ctx;
       if (dirty & /*sections*/
-      256 && t1_value !== (t1_value = /*section*/
-      ctx[21].ordinal + "")) set_data(t1, t1_value);
+      256 && t0_value !== (t0_value = /*section*/
+      ctx[21].label + "")) set_data(t0, t0_value);
       if (dirty & /*sections*/
-      256 && t3_value !== (t3_value = /*section*/
-      ctx[21].hadithCount + "")) set_data(t3, t3_value);
+      256 && t2_value !== (t2_value = /*section*/
+      ctx[21].hadithCount + "")) set_data(t2, t2_value);
       if (dirty & /*sections*/
-      256 && t6_value !== (t6_value = sectionTitle(
+      256) show_if = sectionSubtitle(
         /*section*/
         ctx[21]
-      ) + "")) set_data(t6, t6_value);
+      );
+      if (show_if) {
+        if (if_block0) {
+          if_block0.p(ctx, dirty);
+        } else {
+          if_block0 = create_if_block_35(ctx);
+          if_block0.c();
+          if_block0.m(button, t5);
+        }
+      } else if (if_block0) {
+        if_block0.d(1);
+        if_block0 = null;
+      }
       if (
         /*section*/
-        ((_a3 = ctx[21].chapter) == null ? void 0 : _a3.arabic) && /*section*/
-        ctx[21].chapter.english
+        (_a3 = ctx[21].chapter) == null ? void 0 : _a3.arabic
       ) {
-        if (if_block) {
-          if_block.p(ctx, dirty);
+        if (if_block1) {
+          if_block1.p(ctx, dirty);
         } else {
-          if_block = create_if_block_26(ctx);
-          if_block.c();
-          if_block.m(button, t8);
+          if_block1 = create_if_block_26(ctx);
+          if_block1.c();
+          if_block1.m(button, t6);
         }
-      } else if (if_block) {
-        if_block.d(1);
-        if_block = null;
+      } else if (if_block1) {
+        if_block1.d(1);
+        if_block1 = null;
       }
     },
     d(detaching) {
       if (detaching) {
         detach(button);
       }
-      if (if_block) if_block.d();
+      if (if_block0) if_block0.d();
+      if (if_block1) if_block1.d();
       mounted = false;
       dispose();
     }
@@ -7646,7 +7711,7 @@ function create_fragment12(ctx) {
     if (
       /*selectedChapterId*/
       ctx2[5] === null
-    ) return create_if_block_7;
+    ) return create_if_block_8;
     return create_else_block_4;
   }
   let current_block_type = select_block_type(ctx, -1);
@@ -7655,7 +7720,7 @@ function create_fragment12(ctx) {
     if (
       /*selectedSection*/
       ctx2[11]
-    ) return create_if_block_5;
+    ) return create_if_block_6;
     return create_else_block_3;
   }
   let current_block_type_1 = select_block_type_1(ctx, -1);
@@ -7780,7 +7845,19 @@ function create_fragment12(ctx) {
 var HADITHS_PER_BATCH = 20;
 function sectionTitle(section) {
   var _a2, _b2;
-  return ((_a2 = section.chapter) === null || _a2 === void 0 ? void 0 : _a2.english) || ((_b2 = section.chapter) === null || _b2 === void 0 ? void 0 : _b2.arabic) || `Book ${section.ordinal}`;
+  return ((_a2 = section.chapter) === null || _a2 === void 0 ? void 0 : _a2.english) || ((_b2 = section.chapter) === null || _b2 === void 0 ? void 0 : _b2.arabic) || section.label;
+}
+function sectionSubtitle(section) {
+  var _a2;
+  const title = ((_a2 = section.chapter) === null || _a2 === void 0 ? void 0 : _a2.english) || "";
+  return section.chapterId === 0 && title.toLowerCase() === "introduction" ? "" : title;
+}
+function sectionHeading(section) {
+  const title = sectionTitle(section);
+  if (section.chapterId === 0) {
+    return title.toLowerCase().includes("introduction") ? title : `Introduction: ${title}`;
+  }
+  return `${section.label}: ${title}`;
 }
 function instance12($$self, $$props, $$invalidate) {
   let chapterMap;
@@ -7839,10 +7916,10 @@ function instance12($$self, $$props, $$invalidate) {
           counts.set(hadith.chapterId, (counts.get(hadith.chapterId) || 0) + 1);
         }
         const knownChapterIds = new Set(bookData.chapters.map((chapter) => chapter.id));
-        const result = bookData.chapters.map((chapter, index) => ({
+        const result = bookData.chapters.map((chapter) => ({
           chapterId: chapter.id,
           chapter,
-          ordinal: index + 1,
+          label: getHadithChapterLabel(chapter.id),
           hadithCount: counts.get(chapter.id) || 0
         })).filter((section) => section.hadithCount > 0);
         for (const [chapterId, hadithCount] of counts) {
@@ -7850,7 +7927,7 @@ function instance12($$self, $$props, $$invalidate) {
             result.push({
               chapterId,
               chapter: void 0,
-              ordinal: result.length + 1,
+              label: getHadithChapterLabel(chapterId),
               hadithCount
             });
           }
@@ -7937,7 +8014,7 @@ function get_each_context8(ctx, list, i) {
   child_ctx[34] = list[i];
   return child_ctx;
 }
-function create_if_block_8(ctx) {
+function create_if_block_82(ctx) {
   let button;
   let mounted;
   let dispose;
@@ -8497,7 +8574,7 @@ function create_fragment13(ctx) {
   let dispose;
   let if_block0 = (
     /*activeView*/
-    ctx[4] !== "books" && create_if_block_8(ctx)
+    ctx[4] !== "books" && create_if_block_82(ctx)
   );
   let if_block1 = (
     /*status*/
@@ -8664,7 +8741,7 @@ function create_fragment13(ctx) {
         if (if_block0) {
           if_block0.p(ctx2, dirty);
         } else {
-          if_block0 = create_if_block_8(ctx2);
+          if_block0 = create_if_block_82(ctx2);
           if_block0.c();
           if_block0.m(div0, t0);
         }
@@ -10041,7 +10118,7 @@ function get_each_context_24(ctx, list, i) {
   child_ctx[47] = list[i];
   return child_ctx;
 }
-function create_if_block_82(ctx) {
+function create_if_block_83(ctx) {
   let div;
   let t;
   return {
@@ -10993,7 +11070,7 @@ function create_fragment15(ctx) {
   let dispose;
   let if_block0 = (
     /*error*/
-    ctx[9] && create_if_block_82(ctx)
+    ctx[9] && create_if_block_83(ctx)
   );
   const if_block_creators = [create_if_block12, create_if_block_110, create_else_block9];
   const if_blocks = [];
@@ -11298,7 +11375,7 @@ function create_fragment15(ctx) {
         if (if_block0) {
           if_block0.p(ctx2, dirty);
         } else {
-          if_block0 = create_if_block_82(ctx2);
+          if_block0 = create_if_block_83(ctx2);
           if_block0.c();
           if_block0.m(div3, t21);
         }
