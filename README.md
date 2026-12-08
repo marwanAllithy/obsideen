@@ -4,8 +4,25 @@ An Obsidian plugin for reading and studying the Quran, translations, tafsir, and
 
 ## Development
 
+The project uses npm directly; `mise` is optional and only provides shortcuts for common tasks. Use your preferred way to install Node.js and npm:
+
+```bash
+mise run setup
+mise run dev
+```
+
+Use `mise run build` for a production build, `mise run check` to build and syntax-check it, `mise run resources` to package the data and font ZIPs, or `mise run package-release` to run the checks and package those release resources.
+
+Without mise, the equivalent npm commands are:
+
 ```bash
 npm ci
+npm run dev
+```
+
+To build and verify the production plugin:
+
+```bash
 npm run build
 node --check main.js
 ```
@@ -14,7 +31,7 @@ The plugin reads runtime resources from `data/` and `fonts/`. When installed thr
 
 ## Publish resource packs
 
-Before creating a GitHub release, run:
+Before creating a GitHub release, run `mise run resources` (or `npm run package:resources`):
 
 ```bash
 npm run package:resources

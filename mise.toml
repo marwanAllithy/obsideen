@@ -1,0 +1,23 @@
+[tasks.setup]
+description = "Install project dependencies from package-lock.json"
+run = "npm ci"
+
+[tasks.dev]
+description = "Watch and rebuild the plugin during development"
+run = "npm run dev"
+
+[tasks.build]
+description = "Build the production Obsidian plugin"
+run = "npm run build"
+
+[tasks.check]
+description = "Build and syntax-check the plugin bundle"
+run = "npm run build && node --check main.js"
+
+[tasks.resources]
+description = "Package the release data and font archives"
+run = "npm run package:resources"
+
+[tasks.package-release]
+description = "Check the plugin and package its release resources"
+depends = ["check", "resources"]
