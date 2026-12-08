@@ -27,6 +27,7 @@
 	flex: 1 1 auto;
 	padding: 0;
 	overflow: hidden;
+	white-space: normal;
 	overflow-wrap: anywhere;
 	container-name: obsideen-view;
 	container-type: inline-size;
@@ -34,6 +35,7 @@
 
 .workspace-leaf-content .obsideen-view-content {
 	padding: 0;
+	white-space: normal;
 }
 
 .obsideen-view-content,
