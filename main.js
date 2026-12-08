@@ -5385,9 +5385,10 @@ var ObsideenQuranView = class extends import_obsidian5.ItemView {
     (_a2 = this.component) == null ? void 0 : _a2.$set({ settings });
   }
   async onOpen() {
-    this.containerEl.empty();
+    this.contentEl.empty();
+    this.contentEl.classList.add("obsideen-view-content");
     this.component = new ReaderView_default({
-      target: this.containerEl,
+      target: this.contentEl,
       props: {
         app: this.appRef,
         manifestDir: this.manifestDir,
@@ -5404,6 +5405,7 @@ var ObsideenQuranView = class extends import_obsidian5.ItemView {
     var _a2;
     (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
+    this.contentEl.classList.remove("obsideen-view-content");
     return Promise.resolve();
   }
   async insertSelectedVerses() {
@@ -9203,9 +9205,10 @@ var ObsideenHadithView = class extends import_obsidian7.ItemView {
     return "book";
   }
   async onOpen() {
-    this.containerEl.empty();
+    this.contentEl.empty();
+    this.contentEl.classList.add("obsideen-view-content");
     this.component = new HadithView_default({
-      target: this.containerEl,
+      target: this.contentEl,
       props: {
         app: this.appRef,
         manifestDir: this.manifestDir,
@@ -9218,6 +9221,7 @@ var ObsideenHadithView = class extends import_obsidian7.ItemView {
     var _a2;
     (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
+    this.contentEl.classList.remove("obsideen-view-content");
     return Promise.resolve();
   }
 };
@@ -9920,9 +9924,10 @@ var ObsideenAdkarView = class extends import_obsidian8.ItemView {
     return "sun";
   }
   async onOpen() {
-    this.containerEl.empty();
+    this.contentEl.empty();
+    this.contentEl.classList.add("obsideen-view-content");
     this.component = new AdkarView_default({
-      target: this.containerEl,
+      target: this.contentEl,
       props: {
         app: this.appRef,
         manifestDir: this.manifestDir
@@ -9934,6 +9939,7 @@ var ObsideenAdkarView = class extends import_obsidian8.ItemView {
     var _a2;
     (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
+    this.contentEl.classList.remove("obsideen-view-content");
     return Promise.resolve();
   }
 };
@@ -11774,9 +11780,10 @@ var ObsideenOmniSearchView = class extends import_obsidian10.ItemView {
     if (indexInputsChanged) (_b2 = this.component) == null ? void 0 : _b2.resetIndexes();
   }
   async onOpen() {
-    this.containerEl.empty();
+    this.contentEl.empty();
+    this.contentEl.classList.add("obsideen-view-content");
     this.component = new OmniSearch_default({
-      target: this.containerEl,
+      target: this.contentEl,
       props: {
         app: this.appRef,
         manifestDir: this.manifestDir,
@@ -11789,6 +11796,7 @@ var ObsideenOmniSearchView = class extends import_obsidian10.ItemView {
     var _a2;
     (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
+    this.contentEl.classList.remove("obsideen-view-content");
     return Promise.resolve();
   }
 };
@@ -13165,9 +13173,10 @@ var ObsideenSalahView = class extends import_obsidian11.ItemView {
     return "clock";
   }
   async onOpen() {
-    this.containerEl.empty();
+    this.contentEl.empty();
+    this.contentEl.classList.add("obsideen-view-content");
     this.component = new SalahView_default({
-      target: this.containerEl,
+      target: this.contentEl,
       props: {
         settings: this.settings,
         onSaveSettings: this.onSaveSettings
@@ -13184,6 +13193,7 @@ var ObsideenSalahView = class extends import_obsidian11.ItemView {
     var _a2;
     (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
+    this.contentEl.classList.remove("obsideen-view-content");
     return Promise.resolve();
   }
 };
@@ -13973,9 +13983,10 @@ var ObsideenDashboardView = class extends import_obsidian15.ItemView {
     return "home";
   }
   async onOpen() {
-    this.containerEl.empty();
+    this.contentEl.empty();
+    this.contentEl.classList.add("obsideen-view-content");
     this.component = new Dashboard_default({
-      target: this.containerEl,
+      target: this.contentEl,
       props: { onNavigate: this.onNavigate }
     });
   }
@@ -13983,6 +13994,7 @@ var ObsideenDashboardView = class extends import_obsidian15.ItemView {
     var _a2;
     (_a2 = this.component) == null ? void 0 : _a2.$destroy();
     this.component = null;
+    this.contentEl.classList.remove("obsideen-view-content");
     return Promise.resolve();
   }
 };
