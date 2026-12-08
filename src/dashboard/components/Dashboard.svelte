@@ -18,9 +18,9 @@
 		{
 			action: "quran",
 			icon: "book-open",
-			category: "READ & REFLECT",
+			category: "READ",
 			title: "Quran Reader",
-			description: "Read in Mushaf, QCF, or translation view, and explore tafsir as you go.",
+			description: "Read the Quran",
 			buttonText: "Open reader"
 		},
 		{
@@ -28,7 +28,7 @@
 			icon: "search",
 			category: "FIND",
 			title: "Search Quran & Hadith",
-			description: "Search across Quran translations and the bundled Hadith collection.",
+			description: "Search across all of the translations you have downloaded",
 			buttonText: "Start searching"
 		},
 		{
@@ -36,7 +36,7 @@
 			icon: "library",
 			category: "LEARN",
 			title: "Hadith Library",
-			description: "Browse collections, books, and chapters in the Hadith library.",
+			description: "Browse collections.",
 			buttonText: "Browse library"
 		},
 		{
