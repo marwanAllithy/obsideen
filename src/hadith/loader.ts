@@ -1,6 +1,7 @@
 import type { App, DataAdapter } from "obsidian";
 import type { HadithBookFile, HadithBookRef, Hadith } from "../shared/types";
 import { readJsonFile } from "../shared/utils/file";
+import { orderHadithBooks, orderHadithChapters } from "./collection-order.js";
 import {
 	normalizeSearchText as normalizeSharedSearchText,
 	matchesSearchText,
@@ -47,7 +48,7 @@ async function tryDiscoverHadithBooks(
 ): Promise<DiscoverResult> {
 	const manifest = await loadBooksManifest(app, basePath);
 	if (manifest && manifest.length > 0) {
-		return { books: manifest };
+		return { books: orderHadithBooks(manifest) };
 	}
 
 	const refs: HadithBookRef[] = [];
@@ -76,14 +77,13 @@ async function tryDiscoverHadithBooks(
 		} catch (e) {
 			const message = e instanceof Error ? e.message : String(e);
 			return {
-				books: refs,
+				books: orderHadithBooks(refs),
 				error: `Could not read ${categoryPath}: ${message}`
 			};
 		}
 	}
 
-	refs.sort((a, b) => a.id - b.id);
-	return { books: refs };
+	return { books: orderHadithBooks(refs) };
 }
 
 export async function discoverHadithBooks(
@@ -99,7 +99,9 @@ export async function loadHadithBook(
 	ref: HadithBookRef
 ): Promise<HadithBookFile | null> {
 	const filePath = `${basePath}/${ref.category}/${ref.fileName}.json`;
-	return readJsonFile<HadithBookFile>(app, filePath);
+	const book = await readJsonFile<HadithBookFile>(app, filePath);
+	if (!book) return null;
+	return { ...book, chapters: orderHadithChapters(book.chapters) };
 }
 
 export function normalizeSearchText(text: string): string {
