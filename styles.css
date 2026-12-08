@@ -1987,7 +1987,7 @@
 .obsideen-dashboard-card-action {
 	min-width: 0;
 	max-width: 100%;
-	white-space: normal;
+	white-space: normal !important;
 	overflow-wrap: anywhere;
 }
 
@@ -1999,6 +1999,8 @@
 .obsideen-dashboard-card-description {
 	display: block;
 	width: 100%;
+	white-space: normal !important;
+	overflow-wrap: anywhere !important;
 }
 
 .obsideen-dashboard-card-title {
