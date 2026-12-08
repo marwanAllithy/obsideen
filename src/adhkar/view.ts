@@ -27,10 +27,11 @@ export class ObsideenAdkarView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
-		this.containerEl.empty();
+		this.contentEl.empty();
+		this.contentEl.classList.add("obsideen-view-content");
 
 		this.component = new AdkarView({
-			target: this.containerEl,
+			target: this.contentEl,
 			props: {
 				app: this.appRef,
 				manifestDir: this.manifestDir
@@ -43,6 +44,7 @@ export class ObsideenAdkarView extends ItemView {
 	onClose(): Promise<void> {
 		this.component?.$destroy();
 		this.component = null;
+		this.contentEl.classList.remove("obsideen-view-content");
 		return Promise.resolve();
 	}
 }

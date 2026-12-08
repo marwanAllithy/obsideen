@@ -36,9 +36,10 @@ export class ObsideenSalahView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
-		this.containerEl.empty();
+		this.contentEl.empty();
+		this.contentEl.classList.add("obsideen-view-content");
 		this.component = new SalahView({
-			target: this.containerEl,
+			target: this.contentEl,
 			props: {
 				settings: this.settings,
 				onSaveSettings: this.onSaveSettings
@@ -55,6 +56,7 @@ export class ObsideenSalahView extends ItemView {
 	onClose(): Promise<void> {
 		this.component?.$destroy();
 		this.component = null;
+		this.contentEl.classList.remove("obsideen-view-content");
 		return Promise.resolve();
 	}
 }
